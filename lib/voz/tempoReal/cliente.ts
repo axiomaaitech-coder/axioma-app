@@ -117,6 +117,9 @@ function controle(o: OpcoesConversa, ini: Inicio, liberar: () => void) {
     encerrada: () => fim,
     tokens: (e: number, s: number) => { tokensEntrada += e || 0; tokensSaida += s || 0 },
     consultou: () => { consultas++ },
+    // Consulta em andamento: o cronômetro de silêncio para (antes a conversa encerrava por "silêncio" enquanto
+    // o José ainda esperava o motor) e volta a contar quando o resultado chega (atividade()).
+    pausarSilencio: () => { if (silencio) clearTimeout(silencio); silencio = null },
     pessoaFalou: () => { ultimaFalaPessoa = Date.now() },
     joseComecou: () => { if (!latenciaPrimeira && ultimaFalaPessoa) latenciaPrimeira = Date.now() - ultimaFalaPessoa },
   }
@@ -197,7 +200,7 @@ async function iniciarGemini(o: OpcoesConversa, ini: Inicio & { ws: string; toke
     }
     if (m.toolCallCancellation?.ids) for (const id of m.toolCallCancellation.ids) cancelados.add(String(id))
     if (m.toolCall?.functionCalls) {
-      o.eventos.estado('consultando')
+      o.eventos.estado('consultando'); c.pausarSilencio()
       const respostas = await Promise.all((m.toolCall.functionCalls as { id: string; name: string; args?: { pergunta?: string } }[]).map(async (fc) => {
         c.consultou()
         const resultado = fc.name === 'perguntar_ao_axioma' && fc.args?.pergunta ? await o.consultar(String(fc.args.pergunta).slice(0, 1000)) : 'Ferramenta desconhecida.'
@@ -251,7 +254,7 @@ async function iniciarQwen(o: OpcoesConversa, ini: Inicio & { sessao: Record<str
       case 'response.audio_transcript.done':
         if ((m.transcript ?? falaJose).trim()) o.eventos.fala('jose', String(m.transcript ?? falaJose).trim()); falaJose = ''; break
       case 'response.function_call_arguments.done': {
-        o.eventos.estado('consultando'); c.consultou()
+        o.eventos.estado('consultando'); c.consultou(); c.pausarSilencio()
         let pergunta = ''
         try { pergunta = String(JSON.parse(m.arguments ?? '{}').pergunta ?? '') } catch { /* argumento inválido */ }
         const resultado = m.name === 'perguntar_ao_axioma' && pergunta ? await o.consultar(pergunta.slice(0, 1000)) : 'Ferramenta desconhecida.'

@@ -6,6 +6,7 @@
 //   login → parâmetros → acesso à empresa (RLS; alheia = 404, sem cobrar) → papel (operador = 403)
 //   → cobra 1 do saldo (atômico) → motor → sem resposta ou erro = DEVOLVE (1 vez só).
 //   Sem saldo (Elias 2026-11-02): NÃO recusa — responde pelo Gemini gratuito, sem cobrar.
+//   Resposta que veio do Gemini (gratuito) também devolve o saldo (2026-11-16).
 // Falha ao ler acesso/papel = 503 (antes, a leitura que falhava virava "dono" e passava).
 // ═══════════════════════════════════════════════════════════════
 import type { Idioma, RespostaMotor } from './motor'
@@ -42,7 +43,8 @@ export async function processarPerguntaMotor(e: { usuario: string | null; empres
   }
   try {
     const r = await deps.perguntar()
-    if (!r.resposta || r.semCusto) { await deps.devolver(saldo.id); return { status: 200, r, cobrado: false } } // IA não respondeu (ou nem foi chamada): não cobra
+    // IA não respondeu, nem foi chamada, ou respondeu pelo Gemini gratuito: não cobra do saldo
+    if (!r.resposta || r.semCusto || r.provedor === 'gemini') { await deps.devolver(saldo.id); return { status: 200, r, cobrado: false } }
     return { status: 200, r, cobrado: true }
   } catch (err) {
     await deps.devolver(saldo.id)

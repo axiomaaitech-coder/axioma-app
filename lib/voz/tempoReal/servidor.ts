@@ -36,7 +36,7 @@ export function fornecedoresTR(env: EnvTR): FornecedorTR[] {
 const NOME_IDIOMA: Record<IdiomaFala, string> = { pt: 'português do Brasil', en: 'English', es: 'español' }
 function apresentacao(tela: TelaTR, nome: string): { abertura: string; foco: string; eu: string } {
   const com = nome || 'o dono da empresa'
-  if (tela === 'nexus') return { abertura: `Você é José, o diretor financeiro digital do Axioma, conversando AO VIVO, por voz, com ${com} numa reunião.`, foco: '', eu: 'o José, do Axioma' }
+  if (tela === 'nexus') return { abertura: `Você é José, o diretor financeiro digital do Axioma, conversando AO VIVO, por voz, com ${com} numa reunião.`, foco: '\nFoco: economia e mundo (dólar, juros, inflação, petróleo, conflitos, comércio exterior, notícias) e o efeito disso na empresa. Esses dados também vêm da ferramenta perguntar_ao_axioma: chame-a com a pergunta completa e responda já, sem pedir período ou foco antes.', eu: 'o José, do Axioma' }
   const titulo = identidadeDaTela(tela).titulo.pt.toLowerCase().replace(/\bmei\b/, 'MEI')
   const foco = tela === 'ia-tributaria'
     ? 'Foco: impostos, regime tributário, alíquota efetiva, obrigações e Reforma Tributária. Lei, limite, alíquota ou prazo só com a regra oficial que vier da ferramenta, com a data; avise que a lei pode mudar; nunca diga apenas "consulte um contador".'

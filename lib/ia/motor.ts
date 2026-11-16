@@ -72,6 +72,12 @@ const GEMINI_MODELO = () => process.env.GEMINI_MOTOR_MODELO || 'gemini-3.6-flash
 // (ai.google.dev, deprecations, conferido em 2026-11-04). O limite de tempo cabe nos 120 s da rota.
 const GEMINI_RESERVAS = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview']
 const GEMINI_TEMPO_TENTATIVA_MS = 30000, GEMINI_LIMITE_RESERVA_MS = 70000
+// José (Nexus) vai DIRETO no Gemini (Elias 2026-11-16): antes tentava Anthropic e OpenAI (sem crédito) e só depois
+// o Gemini — 30 a 68 s por pergunta e a conversa ao vivo encerrava por silêncio no meio da espera.
+// Para voltar à ordem normal (Anthropic → OpenAI → Gemini), é só tirar a tela daqui.
+const TELAS_GEMINI_DIRETO = new Set(['nexus'])
+// Resposta que só promete ("um instante, vou consultar… te aviso") não é resposta: o Gemini é cobrado de novo, na hora
+const RE_PROMESSA = /(um instante|vou (consultar|verificar|buscar|checar|pesquisar)|j[aá] (te )?(aviso|retorno)|assim que (eu )?tiver|te (aviso|retorno)|aguarde)|(one moment|i('| wi)ll (check|look)|let me check)|(un momento|voy a consultar|le aviso)/i
 const provedorGemini = (): ProvedorCompat | null => process.env.GEMINI_API_KEY
   ? { nome: 'gemini', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', chave: process.env.GEMINI_API_KEY } : null
 
@@ -632,6 +638,10 @@ export async function chamarOpenAIComFerramentas(sistema: string, msgs: Mensagem
       const pedidos = msg?.tool_calls ?? []
       if (!pedidos.length || ultima) {
         const texto = typeof msg?.content === 'string' ? msg.content.trim() : ''
+        if (!ultima && texto.length < 400 && RE_PROMESSA.test(texto)) {
+          conversa.push({ role: 'assistant', content: texto }, { role: 'user', content: 'Não prometa consultar depois: consulte agora com as ferramentas, se precisar, e responda a pergunta nesta mesma resposta, com os dados que você já tem.' })
+          continue
+        }
         return { texto: texto || null, dadosConsultados, modelo: modeloAtual }
       }
       conversa.push({ role: 'assistant', content: msg?.content ?? null, tool_calls: pedidos })
@@ -806,7 +816,9 @@ export async function perguntarAoMotor(args: {
   const manuais = escolherManuais(pergunta, args.tela)
   const porRegra = triagemPorRegra(pergunta, manuais.length)
   const uso = usoZerado()
-  let nivel = subir(porRegra ?? (args.soGratuito ? 'analise' : await triagemPorIA(pergunta, uso)), args.nivelMinimo ?? 'rotina')
+  // Gemini primeiro: empresa sem saldo (só ele) ou tela que vai direto nele (José). Triagem pela OpenAI não roda.
+  const geminiPrimeiro = (args.soGratuito || TELAS_GEMINI_DIRETO.has(args.tela ?? '')) && !!provedorGemini()
+  let nivel = subir(porRegra ?? (geminiPrimeiro ? 'analise' : await triagemPorIA(pergunta, uso)), args.nivelMinimo ?? 'rotina')
   const triagem = porRegra ? 'regra' : 'ia'
 
   const precisaMundo = nivel === 'estrategica' || manuais.some((m) => m.id === 'economia')
@@ -867,15 +879,17 @@ export async function perguntarAoMotor(args: {
     return openaiForte()
   }
 
-  let r = args.soGratuito ? await executarGemini(nivel) : await executar(nivel)
+  let r = geminiPrimeiro ? await executarGemini(nivel) : await executar(nivel)
+  // Tela que vai direto no Gemini e ele falhou: tenta a ordem normal (Anthropic/OpenAI), se houver crédito
+  if (!r.texto && geminiPrimeiro && !args.soGratuito) r = await executar(nivel)
   // Rotina que não dá conta (ou inventou número) passa pra cima.
   // (a sugestão de memória [[LEMBRAR]] traz valor que ainda não está nos dados: não conta como inventado)
-  if (!args.soGratuito && nivel === 'rotina' && (!r.texto || r.texto.includes(SINAL_ESCALAR) || conferirNumeros(extrairSugestao(r.texto, 'geral').texto, `${textoConferencia}\n${reaisDasConsultas(r.consultas ?? [])}`).length > 0)) {
+  if (!geminiPrimeiro && nivel === 'rotina' && (!r.texto || r.texto.includes(SINAL_ESCALAR) || conferirNumeros(extrairSugestao(r.texto, 'geral').texto, `${textoConferencia}\n${reaisDasConsultas(r.consultas ?? [])}`).length > 0)) {
     nivel = 'analise'; escalou = true
     r = await executar(nivel)
   }
   // OpenAI e Anthropic sem resposta (sem crédito, fora do ar): 3ª IA = Gemini gratuito
-  if (!r.texto && !args.soGratuito && provedorGemini()) r = await executarGemini(nivel)
+  if (!r.texto && !geminiPrimeiro && provedorGemini()) r = await executarGemini(nivel)
   if (r.texto?.includes(SINAL_ESCALAR)) r.texto = null
   // A tela não lê markdown e a voz leria os símbolos: a OpenAI às vezes manda ** e # mesmo proibido no prompt.
   if (r.texto) r.texto = limparFormato(r.texto)

@@ -48,7 +48,9 @@ export async function carregarSaudeIntegracoes(sb: SupabaseClient, empresaId: st
     const titulo = t('Inteligência Axioma', 'Axioma Intelligence', 'Inteligencia Axioma'), rota = '/uso-ia', acao = t('Ver uso da IA ›', 'See AI usage ›', 'Ver uso de la IA ›')
     if (ia.error) itens.push(semDado('ia', titulo, rota, acao))
     else {
-      const linhas = (ia.data ?? []).map((r) => ({ quando: r.created_at as string, ...((r.parametros ?? {}) as { provedor?: string; modelo?: string; respondeu?: boolean }) }))
+      // José (Nexus) responde pelo Gemini de propósito (motor: TELAS_GEMINI_DIRETO): não é sinal de IA principal fora
+      const linhas = (ia.data ?? []).map((r) => ({ quando: r.created_at as string, ...((r.parametros ?? {}) as { provedor?: string; modelo?: string; respondeu?: boolean; tela?: string }) }))
+        .filter((l) => !(l.tela === 'nexus' && l.provedor === 'gemini'))
       const st = statusIA(linhas), u = linhas[0]
       const prov = u?.provedor === 'gemini' ? 'Gemini (reserva gratuita)' : u?.provedor === 'openai' ? 'OpenAI' : u?.provedor === 'anthropic' ? 'Anthropic' : u?.provedor ?? '—'
       itens.push({ id: 'ia', titulo, rota, acao, status: st, ultimaVez: quando(u?.quando),

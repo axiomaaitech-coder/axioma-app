@@ -87,7 +87,7 @@ console.log('OK — casos 11–12: falha ≠ vazio ≠ zero; aviso fixo quando f
 // ─── Casos 8–10, 7: regras no prompt (o texto do modelo só se prova com a IA real) ───
 const src = readFileSync('lib/ia/motor.ts', 'utf8')
 assert.ok(src.includes('use a ferramenta dre (mesmo cálculo da tela DRE, por competência) — nunca diga que não tem DRE'), '8 DRE: agora tem consulta e a IA não pode dizer que não tem')
-assert.ok(/Sem ferramenta para isso ainda: guia de impostos de um período específico \(valor oficial da guia\) e folha de pagamento/.test(src), '9–10 sem ferramenta: dizer o que tem e indicar a tela')
+assert.ok(/Sem ferramenta para isso ainda: guia de impostos de um período específico \(valor oficial da guia\) e a folha calculada/.test(src), '9–10 sem ferramenta: dizer o que tem e indicar a tela')
 assert.ok(!src.includes('DRE de um mês por competência, impostos'), 'a regra errada que fazia a IA recusar o DRE saiu')
 // Ferramenta DRE: período, 12 meses e status
 {
