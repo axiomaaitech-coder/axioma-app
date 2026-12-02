@@ -642,9 +642,11 @@ function HeroVideos() {
   // (parecia uma 2ª tela): as bordas do vídeo se dissolvem no fundo escuro.
   const fonte = <source src="/videos/hero-5.mp4" type="video/mp4" />
   return (
-    <div className="absolute inset-0 w-full h-full overflow-hidden" style={{ background: '#020810' }}>
-      {/* Caixa no formato do vídeo (3:2) na altura toda; só as bordas laterais se dissolvem */}
-      <div className="absolute top-0 bottom-0 left-1/2 md:left-[38%] -translate-x-1/2 h-full aspect-[3/2]"
+    // Celular: o vídeo cabe INTEIRO na largura (antes ocupava a altura toda e ficava ~3x mais largo que a tela:
+    // frases gravadas no vídeo gigantes e cortadas). Computador: inteiro na altura, como antes.
+    <div className="relative w-full aspect-[3/2] md:aspect-auto md:absolute md:inset-0 md:h-full overflow-hidden" style={{ background: '#020810' }}>
+      {/* Caixa no formato do vídeo (3:2); só as bordas laterais se dissolvem */}
+      <div className="absolute top-0 bottom-0 left-0 w-full md:w-auto md:left-[38%] md:-translate-x-1/2 h-full aspect-[3/2]"
         style={{ zIndex: 1, WebkitMaskImage: 'linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)', maskImage: 'linear-gradient(to right, transparent, #000 10%, #000 90%, transparent)' }}>
         <video autoPlay loop muted playsInline preload="auto"
           controlsList="nodownload nofullscreen noremoteplayback" disablePictureInPicture disableRemotePlayback
@@ -801,9 +803,9 @@ export default function LandingPage() {
 
       {/* ============ SEÇÃO 1 — HERO (5 vídeos, inteiros) ============ */}
       {/* Topo no formato do vídeo (16:9) logo abaixo do menu: vídeo inteiro de ponta a ponta, sem corte nem faixa. Celular: preenche a altura. */}
-      <section className="relative w-full mt-[60px] h-[calc(100svh-60px)] min-h-[420px] flex flex-col items-center justify-end overflow-hidden">
+      <section className="relative w-full mt-[60px] md:h-[calc(100svh-60px)] md:min-h-[420px] flex flex-col md:items-center md:justify-end overflow-hidden">
         <HeroVideos />
-        <div className="relative z-10 w-full px-6 md:px-12 pb-24 md:pb-0 md:absolute md:inset-y-0 md:right-0 md:w-auto md:flex md:items-center">
+        <div className="relative z-10 w-full px-6 md:px-12 pt-6 pb-16 md:pt-0 md:pb-0 md:absolute md:inset-y-0 md:right-0 md:w-auto md:flex md:items-center">
           <div className="max-w-md md:max-w-[min(26rem,30vw)] text-left">
             <p className="ax-display text-2xl md:text-4xl font-black mb-3 leading-[1.18]" style={{ color: '#ffffff', textShadow: '0 2px 12px rgba(2,8,16,0.9)' }}>
               {tt(t.hero.slogan, lang)}
