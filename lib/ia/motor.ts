@@ -616,7 +616,9 @@ export async function chamarOpenAIComFerramentas(sistema: string, msgs: Mensagem
         method: 'POST', signal: consulta.sinal ? AbortSignal.any([consulta.sinal, AbortSignal.timeout(gemini ? GEMINI_TEMPO_TENTATIVA_MS : 45000)]) : AbortSignal.timeout(gemini ? GEMINI_TEMPO_TENTATIVA_MS : 45000),
         headers: { Authorization: `Bearer ${p.chave}`, 'Content-Type': 'application/json' },
         // Pergunta que exige dado: na 1ª rodada o modelo é OBRIGADO a consultar (required)
-        body: JSON.stringify({ model: modeloAtual, ...(gemini ? { max_tokens: 3000 } : { max_completion_tokens: 3000 }), messages: conversa, tools, tool_choice: ultima ? 'none' : consulta.exige && rodada === 0 ? 'required' : 'auto' }),
+        // Gemini 3.x "pensa" antes de responder (3.6-flash vem em medium): José levava 30-68 s por pergunta.
+        // 'low' = "fewest tokens, lowest latency" (aistudio.google.com/docs/thinking, 2026-12-01); o flash-lite já vem em minimal.
+        body: JSON.stringify({ model: modeloAtual, ...(gemini ? { max_tokens: 3000, ...(modeloAtual.includes('lite') ? {} : { reasoning_effort: 'low' }) } : { max_completion_tokens: 3000 }), messages: conversa, tools, tool_choice: ultima ? 'none' : consulta.exige && rodada === 0 ? 'required' : 'auto' }),
       })
       let res: Response | null = null
       while (!res) {
