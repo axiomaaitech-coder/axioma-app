@@ -171,6 +171,7 @@ for (const [periodo, pessoas, centavos] of [['mensal', 11, 65769], ['mensal', 25
   const n = Object.keys(sessoes).length
   assert.equal((await post({ plano: 'corporate', periodo, pessoas, valor_centavos: 1 }, checkout)).s, 200)
   assert.equal(Object.values(sessoes)[n].line_items[0].price_data.unit_amount, centavos)
+  assert.deepEqual(Object.values(sessoes)[n].discounts, periodo === 'anual' ? undefined : [{ coupon: 'c' }]) // desconto só no mensal
 }
 const direta = Object.values(sessoes).at(-2)!
 await ev('checkout.session.completed', { customer: 'c7', subscription: 'B', metadata: direta.metadata })
@@ -178,6 +179,12 @@ const g1 = T.empresas.find((x) => x.id === 'g1')!
 assert.equal(g1.plano, 'corporate'); assert.deepEqual(g1.contrato, { pessoas: 100, openai: 20000, anthropic: 3000, nota: 2500, relatorios: 3000 })
 como('sozinho', 's@s.com'); assert.equal((await post({ plano: 'corporate', pessoas: 20 }, checkout)).j.error, 'sem_empresa')
 ok('compra direta: preço por pessoa calculado no servidor e limites liberados')
+
+for (const [periodo, com] of [['mensal', true], ['anual', false]] as const) {
+  const n = Object.keys(sessoes).length; await post({ plano: 'pro', periodo }, checkout)
+  assert.equal(!!Object.values(sessoes)[n].discounts, com, periodo)
+}
+ok('desconto de inauguração: só no plano mensal, em todos os planos')
 
 // 6. Cancelar proposta fecha a página de pagamento aberta
 como('elias', 'e@a.com'); const c = (await post({ acao: 'criar', proposta: boa })).j.proposta.id

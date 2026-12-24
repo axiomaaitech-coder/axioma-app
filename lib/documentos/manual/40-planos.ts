@@ -22,7 +22,7 @@ const pt: DocumentoAxioma = {
       ['Corporativo', 'R$ 59,79 por pessoa', '11 a 1.000', 'Para grandes empresas: tudo do Premium, com IA e relatórios na proporção do número de pessoas.'],
     ] } },
     { p: 'No topo da tela, a chave **Mensal / Anual** troca os preços. O **anual** dá **2 meses grátis**: MEI R$ 49,90/mês, Essencial R$ 124,90/mês, Empresa R$ 247,90/mês e Premium R$ 497,90/mês, cobrados uma vez por ano.' },
-    { p: '**Inauguração:** **30% de desconto nos 3 primeiros meses**, só para as **100 primeiras empresas**. O desconto entra sozinho no pagamento; quando as 100 vagas acabam, o preço volta ao normal. Recarga de IA não tem desconto.' },
+    { p: '**Inauguração:** **30% de desconto nos 3 primeiros meses do plano mensal**, só para as **100 primeiras empresas**. O plano anual não entra no desconto, porque já tem 2 meses grátis. O desconto entra sozinho no pagamento; quando as 100 vagas acabam, o preço volta ao normal. Recarga de IA não tem desconto.' },
 
     { h1: 'IA incluída por mês' },
     { tabela: { colunas: ['Plano', 'IA comum (OpenAI)', 'IA avançada (Anthropic)', 'Notas lidas pela IA'], larguras: [2000, 2300, 2400, 2326], linhas: [
@@ -79,7 +79,7 @@ const en: DocumentoAxioma = {
       ['Corporate', 'R$ 59.79 per person', '11 to 1,000', 'For large companies: everything in Premium, with AI and reports in proportion to the number of people.'],
     ] } },
     { p: 'At the top of the screen, the **Monthly / Yearly** switch changes the prices. **Yearly** gives **2 months free**: MEI R$ 49.90/mo, Essential R$ 124.90/mo, Business R$ 247.90/mo and Premium R$ 497.90/mo, billed once a year.' },
-    { p: '**Launch offer:** **30% off for the first 3 months**, only for the **first 100 companies**. The discount is applied automatically at payment; when the 100 spots run out, the price goes back to normal. AI top-ups have no discount.' },
+    { p: '**Launch offer:** **30% off for the first 3 months of the monthly plan**, only for the **first 100 companies**. The yearly plan is not included, as it already has 2 months free. The discount is applied automatically at payment; when the 100 spots run out, the price goes back to normal. AI top-ups have no discount.' },
 
     { h1: 'AI included per month' },
     { tabela: { colunas: ['Plan', 'Standard AI (OpenAI)', 'Advanced AI (Anthropic)', 'Invoices read by AI'], larguras: [2000, 2300, 2400, 2326], linhas: [
@@ -136,7 +136,7 @@ const es: DocumentoAxioma = {
       ['Corporativo', 'R$ 59,79 por persona', '11 a 1.000', 'Para grandes empresas: todo de Premium, con IA e informes en proporción al número de personas.'],
     ] } },
     { p: 'Arriba de la pantalla, el selector **Mensual / Anual** cambia los precios. El **anual** da **2 meses gratis**: MEI R$ 49,90/mes, Esencial R$ 124,90/mes, Empresa R$ 247,90/mes y Premium R$ 497,90/mes, cobrados una vez al año.' },
-    { p: '**Inauguración:** **30% de descuento los primeros 3 meses**, solo para las **100 primeras empresas**. El descuento se aplica solo en el pago; cuando se acaban los 100 cupos, el precio vuelve a lo normal. La recarga de IA no tiene descuento.' },
+    { p: '**Inauguración:** **30% de descuento los primeros 3 meses del plan mensual**, solo para las **100 primeras empresas**. El plan anual no entra en el descuento, porque ya tiene 2 meses gratis. El descuento se aplica solo en el pago; cuando se acaban los 100 cupos, el precio vuelve a lo normal. La recarga de IA no tiene descuento.' },
 
     { h1: 'IA incluida por mes' },
     { tabela: { colunas: ['Plan', 'IA común (OpenAI)', 'IA avanzada (Anthropic)', 'Facturas leídas por IA'], larguras: [2000, 2300, 2400, 2326], linhas: [

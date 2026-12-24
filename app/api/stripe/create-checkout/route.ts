@@ -58,7 +58,8 @@ export async function POST(request: NextRequest) {
     // Teste grátis só na 1ª assinatura (quem já assinou antes não ganha outro teste).
     const perfil = await exigirLeitura(() => supabase.from('perfis').select('stripe_customer_id, stripe_subscription_id').eq('user_id', userId).maybeSingle(), "create-checkout:46")
     const primeiraVez = !perfil?.stripe_customer_id
-    const cupom = await cupomInauguracao()
+    // Só no mensal (Elias 2026-12-24): no anual, os "3 primeiros meses" cairiam sobre o ano inteiro, cobrado de uma vez.
+    const cupom = anual ? null : await cupomInauguracao()
 
     const params: Stripe.Checkout.SessionCreateParams = {
       mode: 'subscription',

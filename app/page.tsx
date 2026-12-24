@@ -153,7 +153,7 @@ const idiomas = {
     },
     planos: {
       titulo: 'Escolha seu plano',
-      sub: '7 dias grátis em qualquer plano. Inauguração: 30% off nos 3 primeiros meses para as 100 primeiras Empresas.',
+      sub: '7 dias grátis em qualquer plano. Inauguração: 30% off nos 3 primeiros meses do plano mensal para as 100 primeiras Empresas.',
       popular: 'Mais escolhido',
       trial: '7 dias grátis',
       mes: '/mês',

@@ -18,7 +18,7 @@ export const PLANOS: Record<PlanoId, { nome: T3; mensalCentavos: number; anualPo
 // relatorios: relatórios executivos DIFERENTES por ciclo do plano (Elias 2026-10-16); baixar de novo o mesmo não conta.
 export const TESTE = { dias: 7, diasIA: 3, ia: { openai: 20, anthropic: 5, nota: 5 } as Record<TipoIA, number>, relatorios: 3 }
 
-// Inauguração: 30% nos 3 primeiros meses, só as 100 primeiras empresas (o Stripe conta). Recarga sem desconto.
+// Inauguração: 30% nos 3 primeiros meses, só as 100 primeiras empresas (o Stripe conta), só no plano mensal. Recarga sem desconto.
 export const INAUGURACAO = { cupom: 'INAUGURACAO30', porcento: 30, meses: 3, vagas: 100 }
 
 export const RECARGAS: Record<TipoIA, { quantidade: number; centavos: number; nome: T3 }> = {
