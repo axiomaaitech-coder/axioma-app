@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
   const chave = chaveRelatorio(pedido)
   const sit = await comRetentativa(() => supabase.rpc('ia_situacao', { p_empresa: empresaId }))
   if (sit.error || !sit.data) return NextResponse.json({ error: 'falha_leitura' }, { status: 503 })
-  const s = sit.data as { plano?: string; teste?: boolean; ilimitada?: boolean; ciclo_inicio?: string }
+  const s = sit.data as { plano?: string; teste?: boolean; ilimitada?: boolean; relatorios?: number | null; ciclo_inicio?: string }
   const limite = limiteRelatorios(s)
   if (Number.isFinite(limite)) {
     const usados = await lerTodas(() => supabase.from('nexus_audit_log').select('parametros').eq('empresa_id', empresaId).eq('acao', 'relatorio.gerar')

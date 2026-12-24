@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { clienteServicoSobDemanda, sobDemanda } from '@/lib/supabaseServico'
 import * as Sentry from '@sentry/nextjs'
+import { PLANO_CORPORATIVO, contratoDaProposta, type NovaProposta } from '@/lib/propostaCorporativa'
 
 // Criado no 1º uso (lib/supabaseServico): sem a chave, só esta rota falha — a publicação do site segue
 const stripe = sobDemanda(() => new Stripe(process.env.STRIPE_SECRET_KEY!, {
@@ -29,6 +30,26 @@ async function espelharNaEmpresa(userIds: string[], campos: Record<string, unkno
   // 0 empresas = pagamento sem empresa para liberar/bloquear: precisa aparecer, não passar calado.
   if (error || !data?.length) logFalhaWebhook('empresas', `update plano (${evento})`, error?.message || '0 empresas encontradas', { userIds })
   if (error) throw new Error(error.message)
+}
+
+// PLANO CORPORATIVO pago: limites combinados na proposta (vão para a coluna contrato da empresa).
+async function contratoPago(propostaId: string) {
+  const { data, error } = await supabase.from('propostas_corporativas').select('pessoas, ia_openai, ia_anthropic, ia_nota, relatorios').eq('id', propostaId).maybeSingle()
+  if (error || !data) throw new Error(`proposta corporativa ${propostaId}: ${error?.message || 'não encontrada'}`) // 500: a Stripe tenta de novo
+  return contratoDaProposta(data as NovaProposta)
+}
+
+// Depois de liberar o Corporativo: marca a proposta como paga e encerra a assinatura antiga do cliente (senão pagaria
+// as duas); o que ele já tinha pago e não usou vira crédito na Stripe. Repetir não faz mal.
+async function concluirCorporativo(session: Stripe.Checkout.Session, userId: string) {
+  const { proposta, assinatura_anterior: antiga } = session.metadata!
+  const nova = session.subscription as string
+  const { error } = await supabase.from('propostas_corporativas')
+    .update({ situacao: 'paga', pago_por: userId, stripe_subscription_id: nova, paga_em: new Date().toISOString() }).eq('id', proposta)
+  if (error) throw new Error(error.message)
+  if (!antiga || antiga === nova) return
+  const sub = await stripe.subscriptions.retrieve(antiga)
+  if (sub.status !== 'canceled' && sub.status !== 'incomplete_expired') await stripe.subscriptions.cancel(antiga, { prorate: true, invoice_now: true })
 }
 
 export async function POST(request: NextRequest) {
@@ -68,7 +89,9 @@ export async function POST(request: NextRequest) {
         }
         const userId = session.metadata?.userId
         const plano = session.metadata?.plano
+        const corporativo = plano === PLANO_CORPORATIVO
         if (userId && plano) {
+          const contrato = corporativo ? await contratoPago(session.metadata!.proposta) : null
           // Fim do teste grátis (a IA do teste vale só nos 3 primeiros dias — ia_situacao no banco).
           // Falha aqui devolve 500 e a Stripe tenta de novo: gravar sem a data daria IA sem o limite do teste.
           let testeAte: string | null = null
@@ -90,11 +113,12 @@ export async function POST(request: NextRequest) {
           }
           // Assinatura é da EMPRESA (Elias 2026-10-03): a(s) empresa(s) de quem assinou recebem o plano
           const { data: empAtivadas, error: eEmp } = await supabase.from('empresas')
-            .update({ plano, plano_ativo: true, assinante_user_id: userId, plano_desde: new Date().toISOString(), teste_ate: testeAte })
+            .update({ plano, plano_ativo: true, assinante_user_id: userId, plano_desde: new Date().toISOString(), teste_ate: testeAte, ...(contrato ? { contrato } : {}) })
             .or(`assinante_user_id.eq.${userId},user_id.eq.${userId}`) // + empresas de que ele é DONO (inclui a recebida por transferência)
             .select('id')
           if (eEmp || !empAtivadas?.length) logFalhaWebhook('empresas', 'update plano (checkout.session.completed)', eEmp?.message || '0 empresas encontradas', { userId, plano })
           if (eEmp) throw new Error(eEmp.message)
+          if (corporativo) await concluirCorporativo(session, userId)
         }
         break
       }
@@ -153,6 +177,10 @@ export async function POST(request: NextRequest) {
         const subscription = event.data.object as Stripe.Subscription
         const customerId = subscription.customer as string
         if (customerId) {
+          // Cliente que passou para o Corporativo: a assinatura ANTIGA encerrada não pode derrubar o plano novo.
+          const { data: atual, error: eAtual } = await supabase.from('perfis').select('plano, stripe_subscription_id').eq('stripe_customer_id', customerId).limit(1)
+          if (eAtual) throw new Error(eAtual.message)
+          if (atual?.[0]?.plano === PLANO_CORPORATIVO && atual[0].stripe_subscription_id !== subscription.id) break
           const { data, error } = await supabase.from('perfis')
             .update({
               plano: 'starter',

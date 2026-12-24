@@ -65,13 +65,14 @@ export const ORDEM_PLANOS: PlanoId[] = ['starter', 'pro', 'business', 'enterpris
 
 // Limite de relatórios executivos do ciclo (rota /api/relatorios/gerar). Conta pedidos DIFERENTES: baixar de novo
 // o mesmo relatório (mesmo tipo, período e comparação) não gasta outro. IA ilimitada = sem limite; sem plano = o do teste.
-export const limiteRelatorios = (s: { plano?: unknown; teste?: boolean; ilimitada?: boolean }) =>
-  s.ilimitada ? Infinity : s.teste ? TESTE.relatorios : ehPlano(s.plano) ? PLANOS[s.plano].relatorios : TESTE.relatorios
+export const limiteRelatorios = (s: { plano?: unknown; teste?: boolean; ilimitada?: boolean; relatorios?: number | null }) =>
+  s.ilimitada ? Infinity : s.teste ? TESTE.relatorios : typeof s.relatorios === 'number' ? s.relatorios // contrato do Corporativo
+  : ehPlano(s.plano) ? PLANOS[s.plano].relatorios : TESTE.relatorios
 export const chaveRelatorio = (p: { tipo: string; periodo: string; inicio?: string | null; fim?: string | null; comparar?: boolean; contraparte_id?: string | null; situacao?: string | null }) =>
   `${p.tipo}|${p.periodo}|${p.inicio ?? ''}|${p.fim ?? ''}|${p.comparar ? 1 : 0}${p.contraparte_id || p.situacao ? `|${p.contraparte_id ?? ''}|${p.situacao ?? ''}` : ''}`
 export const podeGerarRelatorio = (usadas: Set<string>, chave: string, limite: number) => usadas.has(chave) || usadas.size < limite
 
-// Plano Corporativo (grandes empresas): preço sob consulta, sem checkout — fica fora de PLANOS de propósito, para nunca
+// Plano Corporativo (grandes empresas): preço sob consulta, sem checkout comum (paga por proposta: lib/propostaCorporativa) — fica fora de PLANOS de propósito, para nunca
 // chegar ao Stripe. CONTATO_CORPORATIVO recebe "mailto:..." ou "https://wa.me/55..."; vazio = o cartão não aparece no site.
 export const CONTATO_CORPORATIVO: string = ''
 export const CORPORATIVO: Record<'pt' | 'en' | 'es', { nome: string; desc: string; preco: string; pessoas: string; recursos: string[]; botao: string }> = {
