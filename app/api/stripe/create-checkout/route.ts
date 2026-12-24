@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
     const dadosPlano = PLANOS[plano]
 
     // Teste grátis só na 1ª assinatura (quem já assinou antes não ganha outro teste).
-    const perfil = await exigirLeitura(() => supabase.from('perfis').select('stripe_customer_id').eq('user_id', userId).maybeSingle(), "create-checkout:46")
+    const perfil = await exigirLeitura(() => supabase.from('perfis').select('stripe_customer_id, stripe_subscription_id').eq('user_id', userId).maybeSingle(), "create-checkout:46")
     const primeiraVez = !perfil?.stripe_customer_id
     const cupom = await cupomInauguracao()
 
@@ -71,12 +71,12 @@ export async function POST(request: NextRequest) {
       locale: 'pt-BR',
       success_url: `${SITE_URL}/dashboard?assinatura=sucesso&plano=${plano}`,
       cancel_url: `${SITE_URL}/cadastro?checkout=cancelado`,
-      metadata: { userId, plano },
+      metadata: { userId, plano, assinatura_anterior: perfil?.stripe_subscription_id ?? '' }, // troca de plano: o webhook encerra a anterior
       custom_text: {
         submit: {
           message: primeiraVez
             ? `Você não será cobrado durante os ${TESTE.dias} dias de teste (IA liberada nos ${TESTE.diasIA} primeiros dias). Cancele quando quiser. Depois do teste, a assinatura é renovada automaticamente.`
-            : 'A assinatura é renovada automaticamente. Cancele quando quiser.',
+            : 'Se você já tem um plano, ele é encerrado e o valor pago e não usado vira crédito nas próximas cobranças. A assinatura é renovada automaticamente. Cancele quando quiser.',
         },
       },
     }

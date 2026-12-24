@@ -39,17 +39,33 @@ async function contratoPago(propostaId: string) {
   return contratoDaProposta(data as NovaProposta)
 }
 
-// Depois de liberar o Corporativo: marca a proposta como paga e encerra a assinatura antiga do cliente (senão pagaria
-// as duas); o que ele já tinha pago e não usou vira crédito na Stripe. Repetir não faz mal.
-async function concluirCorporativo(session: Stripe.Checkout.Session, userId: string) {
-  const { proposta, assinatura_anterior: antiga } = session.metadata!
-  const nova = session.subscription as string
+async function marcarPropostaPaga(session: Stripe.Checkout.Session, userId: string) {
   const { error } = await supabase.from('propostas_corporativas')
-    .update({ situacao: 'paga', pago_por: userId, stripe_subscription_id: nova, paga_em: new Date().toISOString() }).eq('id', proposta)
+    .update({ situacao: 'paga', pago_por: userId, stripe_subscription_id: session.subscription as string, paga_em: new Date().toISOString() }).eq('id', session.metadata!.proposta)
   if (error) throw new Error(error.message)
-  if (!antiga || antiga === nova) return
-  const sub = await stripe.subscriptions.retrieve(antiga)
-  if (sub.status !== 'canceled' && sub.status !== 'incomplete_expired') await stripe.subscriptions.cancel(antiga, { prorate: true, invoice_now: true })
+}
+
+// TROCA DE PLANO (2026-12-24): encerra a assinatura anterior — antes ela continuava e o cliente pagava as duas. O que já
+// foi pago e não usado vira crédito na Stripe (só se estava em dia: teste ou fatura em aberto não gera crédito).
+// Só encerra assinatura MAIS ANTIGA que a nova: aviso atrasado ou repetido da Stripe nunca derruba o plano atual.
+async function encerrarAssinaturasAnteriores(novaId: string, novaCriada: number, candidatas: (string | null | undefined)[]) {
+  for (const id of new Set(candidatas)) {
+    if (!id || id === novaId) continue
+    const sub = await stripe.subscriptions.retrieve(id)
+    // Já encerrada, ou com renovação cancelada (ex.: empresa transferida, período pago ainda em uso): não cobra mais.
+    if (sub.status === 'canceled' || sub.status === 'incomplete_expired' || sub.cancel_at_period_end || sub.created >= novaCriada) continue
+    const emDia = sub.status === 'active'
+    await stripe.subscriptions.cancel(id, { prorate: emDia, invoice_now: emDia })
+  }
+}
+
+// Aviso de uma assinatura que não é mais a do cliente (ele trocou de plano): não pode mexer no plano atual.
+async function ehAssinaturaAntiga(customerId: string, assinaturaId: string | null | undefined) {
+  if (!assinaturaId) return false
+  const { data, error } = await supabase.from('perfis').select('stripe_subscription_id').eq('stripe_customer_id', customerId).limit(1)
+  if (error) throw new Error(error.message)
+  const atual = data?.[0]?.stripe_subscription_id
+  return !!atual && atual !== assinaturaId
 }
 
 export async function POST(request: NextRequest) {
@@ -95,9 +111,22 @@ export async function POST(request: NextRequest) {
           // Fim do teste grátis (a IA do teste vale só nos 3 primeiros dias — ia_situacao no banco).
           // Falha aqui devolve 500 e a Stripe tenta de novo: gravar sem a data daria IA sem o limite do teste.
           let testeAte: string | null = null
+          let novaCriada = 0
           if (session.subscription) {
             const sub = await stripe.subscriptions.retrieve(session.subscription as string)
             if (sub?.trial_end) testeAte = new Date(sub.trial_end * 1000).toISOString()
+            novaCriada = sub.created
+          }
+          const { data: antes, error: eAntes } = await supabase.from('perfis').select('stripe_subscription_id').eq('user_id', userId).maybeSingle()
+          if (eAntes) throw new Error(eAntes.message)
+          // Aviso atrasado: o cliente já tem uma assinatura MAIS NOVA que esta. Vale a nova; esta é que se encerra.
+          const atualId = antes?.stripe_subscription_id as string | null | undefined
+          if (atualId && session.subscription && atualId !== session.subscription) {
+            const atual = await stripe.subscriptions.retrieve(atualId)
+            if (atual.created > novaCriada && atual.status !== 'canceled' && atual.status !== 'incomplete_expired') {
+              await encerrarAssinaturasAnteriores(atualId, atual.created, [session.subscription as string])
+              break
+            }
           }
           const { data, error } = await supabase.from('perfis').upsert({
             user_id: userId,
@@ -118,7 +147,9 @@ export async function POST(request: NextRequest) {
             .select('id')
           if (eEmp || !empAtivadas?.length) logFalhaWebhook('empresas', 'update plano (checkout.session.completed)', eEmp?.message || '0 empresas encontradas', { userId, plano })
           if (eEmp) throw new Error(eEmp.message)
-          if (corporativo) await concluirCorporativo(session, userId)
+          if (corporativo) await marcarPropostaPaga(session, userId)
+          // Por último, com o plano novo já liberado. Falhou = 500 e a Stripe tenta de novo.
+          if (session.subscription) await encerrarAssinaturasAnteriores(session.subscription as string, novaCriada, [session.metadata?.assinatura_anterior, antes?.stripe_subscription_id])
         }
         break
       }
@@ -150,6 +181,8 @@ export async function POST(request: NextRequest) {
         const invoice = event.data.object as Stripe.Invoice
         const customerId = invoice.customer as string
         if (customerId) {
+          const daAssinatura = invoice.parent?.subscription_details?.subscription
+          if (await ehAssinaturaAntiga(customerId, typeof daAssinatura === 'string' ? daAssinatura : daAssinatura?.id)) break
           const { data, error } = await supabase.from('perfis')
             .update({
               plano_ativo: false,
@@ -177,10 +210,7 @@ export async function POST(request: NextRequest) {
         const subscription = event.data.object as Stripe.Subscription
         const customerId = subscription.customer as string
         if (customerId) {
-          // Cliente que passou para o Corporativo: a assinatura ANTIGA encerrada não pode derrubar o plano novo.
-          const { data: atual, error: eAtual } = await supabase.from('perfis').select('plano, stripe_subscription_id').eq('stripe_customer_id', customerId).limit(1)
-          if (eAtual) throw new Error(eAtual.message)
-          if (atual?.[0]?.plano === PLANO_CORPORATIVO && atual[0].stripe_subscription_id !== subscription.id) break
+          if (await ehAssinaturaAntiga(customerId, subscription.id)) break
           const { data, error } = await supabase.from('perfis')
             .update({
               plano: 'starter',

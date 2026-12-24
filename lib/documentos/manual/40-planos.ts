@@ -5,7 +5,7 @@ const pt: DocumentoAxioma = {
   arquivo: '40 - Configurações - Planos.docx',
   titulo: 'Manual 40 — Planos e Assinatura',
   subtitulo: 'Escolha, assine e gerencie o plano da empresa',
-  info: ['Menu: Config → Planos  •  Manual de uso do Axioma AI.Tech  •  Versão 3.1 (outubro de 2026)'],
+  info: ['Menu: Config → Planos  •  Manual de uso do Axioma AI.Tech  •  Versão 3.2 (dezembro de 2026)'],
   blocos: [
     { h1: 'Para que serve' },
     { p: 'Mostra os planos do Axioma e permite assinar. O plano define os recursos, quantas pessoas podem usar a empresa e quanto de IA a empresa tem por mês.' },
@@ -48,6 +48,8 @@ const pt: DocumentoAxioma = {
     ] },
     { p: 'A primeira assinatura começa com **7 dias grátis** — o cartão é pedido no início e a primeira cobrança só acontece no 8º dia. A **IA funciona só nos 3 primeiros dias** do teste, com o saldo do teste; depois o Axioma segue liberado até o fim do teste, sem IA (ou com recarga). Cancele antes do fim do teste e não paga nada. **Sem fidelidade.** Quem já assinou antes não ganha um novo teste.' },
 
+    { p: '**Trocar de plano:** escolha o novo plano nesta tela e conclua o pagamento. O plano novo começa na hora, o anterior é encerrado sozinho (você nunca paga os dois) e o valor já pago e não usado vira **crédito** nas próximas cobranças.' },
+
     { h1: 'Assinatura da empresa' },
     { p: 'A assinatura pertence à **empresa**: se a propriedade for transferida, o plano vai junto. Na **transferência da empresa** (venda, doação, herança), o que o antigo dono já pagou vale até o fim do período e a renovação no cartão dele é cancelada sozinha; o novo dono assina o próprio plano aqui (manual 38). Detalhes de quem conta como vaga estão no manual 39 (Equipe).' },
     { nota: 'Se o pagamento não abrir, a tela mostra uma mensagem de erro — tente de novo. Se você não estiver conectado, ela pede o login antes. Os valores válidos são sempre os mostrados na tela no momento da assinatura.' },
@@ -58,7 +60,7 @@ const en: DocumentoAxioma = {
   arquivo: '40 - Settings - Plans.docx',
   titulo: 'Manual 40 — Plans and Subscription',
   subtitulo: 'Choose, subscribe and manage the company plan',
-  info: ['Menu: Settings → Plans  •  Axioma AI.Tech user manual  •  Version 3.1 (October 2026)'],
+  info: ['Menu: Settings → Plans  •  Axioma AI.Tech user manual  •  Version 3.2 (December 2026)'],
   blocos: [
     { h1: 'What it is for' },
     { p: 'Shows Axioma’s plans and lets you subscribe. The plan defines the features, how many people can use the company and how much AI the company has per month.' },
@@ -101,6 +103,8 @@ const en: DocumentoAxioma = {
     ] },
     { p: 'The first subscription starts with **7 days free** — the card is requested at the start and the first charge only happens on day 8. **AI works only in the first 3 days** of the trial, with the trial balance; after that Axioma stays open until the trial ends, without AI (or with a top-up). Cancel before the trial ends and pay nothing. **No commitment.** Anyone who has subscribed before does not get a new trial.' },
 
+    { p: '**Changing plans:** choose the new plan on this screen and complete the payment. The new plan starts right away, the previous one ends automatically (you never pay for both) and the amount already paid and not used becomes **credit** on your next charges.' },
+
     { h1: 'Company subscription' },
     { p: 'The subscription belongs to the **company**: if ownership is transferred, the plan goes with it. In a **company transfer** (sale, donation, inheritance), what the former owner already paid is valid until the end of the period and the renewal on their card is cancelled automatically; the new owner subscribes to their own plan here (manual 38). Who counts as a seat is explained in manual 39 (Team).' },
     { nota: 'If the payment does not open, the screen shows an error message — try again. If you are not signed in, it asks you to log in first. The valid prices are always the ones shown on screen at the time of subscribing.' },
@@ -111,7 +115,7 @@ const es: DocumentoAxioma = {
   arquivo: '40 - Configuración - Planes.docx',
   titulo: 'Manual 40 — Planes y Suscripción',
   subtitulo: 'Elija, suscríbase y gestione el plan de la empresa',
-  info: ['Menú: Config → Planes  •  Manual de uso de Axioma AI.Tech  •  Versión 3.1 (octubre de 2026)'],
+  info: ['Menú: Config → Planes  •  Manual de uso de Axioma AI.Tech  •  Versión 3.2 (diciembre de 2026)'],
   blocos: [
     { h1: 'Para qué sirve' },
     { p: 'Muestra los planes de Axioma y permite suscribirse. El plan define los recursos, cuántas personas pueden usar la empresa y cuánta IA tiene la empresa por mes.' },
@@ -153,6 +157,8 @@ const es: DocumentoAxioma = {
       'Al concluir, el acceso se libera automáticamente.',
     ] },
     { p: 'La primera suscripción empieza con **7 días gratis** — la tarjeta se pide al inicio y el primer cobro solo ocurre el día 8. La **IA funciona solo los 3 primeros días** de la prueba, con el saldo de la prueba; después Axioma sigue abierto hasta el fin de la prueba, sin IA (o con recarga). Cancele antes del fin de la prueba y no paga nada. **Sin permanencia.** Quien ya se suscribió antes no recibe una nueva prueba.' },
+
+    { p: '**Cambiar de plan:** elija el nuevo plan en esta pantalla y complete el pago. El plan nuevo empieza al instante, el anterior se termina solo (nunca paga los dos) y el valor ya pagado y no usado se convierte en **crédito** en los próximos cobros.' },
 
     { h1: 'Suscripción de la empresa' },
     { p: 'La suscripción pertenece a la **empresa**: si se transfiere la propiedad, el plan va junto. En la **transferencia de la empresa** (venta, donación, herencia), lo que el antiguo dueño ya pagó vale hasta el fin del período y la renovación en su tarjeta se cancela sola; el nuevo dueño suscribe su propio plan aquí (manual 38). Quién cuenta como cupo está en el manual 39 (Equipo).' },
