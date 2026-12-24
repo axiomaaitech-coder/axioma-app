@@ -72,11 +72,10 @@ export const chaveRelatorio = (p: { tipo: string; periodo: string; inicio?: stri
   `${p.tipo}|${p.periodo}|${p.inicio ?? ''}|${p.fim ?? ''}|${p.comparar ? 1 : 0}${p.contraparte_id || p.situacao ? `|${p.contraparte_id ?? ''}|${p.situacao ?? ''}` : ''}`
 export const podeGerarRelatorio = (usadas: Set<string>, chave: string, limite: number) => usadas.has(chave) || usadas.size < limite
 
-// Plano Corporativo (grandes empresas): preço sob consulta, sem checkout comum (paga por proposta: lib/propostaCorporativa) — fica fora de PLANOS de propósito, para nunca
-// chegar ao Stripe. CONTATO_CORPORATIVO recebe "mailto:..." ou "https://wa.me/55..."; vazio = o cartão não aparece no site.
-export const CONTATO_CORPORATIVO: string = 'mailto:axioma.ai.tech@gmail.com?subject=Axioma%20Corporativo'
-export const CORPORATIVO: Record<'pt' | 'en' | 'es', { nome: string; desc: string; preco: string; pessoas: string; recursos: string[]; botao: string }> = {
-  pt: { nome: 'Corporativo', desc: 'Para grandes empresas, com proposta própria', preco: 'Sob consulta', pessoas: 'Número de pessoas sob medida', recursos: ['Tudo do Premium', 'Número de pessoas e volume de IA definidos na proposta', 'RH com filiais e grupos com vários CNPJs', 'Aprovação de pagamentos, permissões e trilha de auditoria'], botao: 'Falar com a equipe' },
-  en: { nome: 'Corporate', desc: 'For large companies, with a tailored proposal', preco: 'On request', pessoas: 'Tailored number of people', recursos: ['Everything in Premium', 'Number of people and AI volume set in the proposal', 'HR with branches and groups with several CNPJs', 'Payment approval, permissions and audit trail'], botao: 'Talk to our team' },
-  es: { nome: 'Corporativo', desc: 'Para grandes empresas, con propuesta propia', preco: 'A consultar', pessoas: 'Número de personas a medida', recursos: ['Todo de Premium', 'Número de personas y volumen de IA definidos en la propuesta', 'RR. HH. con filiales y grupos con varios CNPJ', 'Aprobación de pagos, permisos y registro de auditoría'], botao: 'Hablar con el equipo' },
+// Plano Corporativo (grandes empresas): preço por pessoa a partir do Premium (sugerirProposta em lib/propostaCorporativa).
+// Fica fora de PLANOS porque preço e limites dependem do número de pessoas.
+export const CORPORATIVO: Record<'pt' | 'en' | 'es', { nome: string; desc: string; recursos: string[] }> = {
+  pt: { nome: 'Corporativo', desc: 'Para grandes empresas, com preço por pessoa', recursos: ['Tudo do Premium', 'IA e relatórios crescem com o número de pessoas', 'RH com filiais e grupos com vários CNPJs', 'Aprovação de pagamentos, permissões e trilha de auditoria'] },
+  en: { nome: 'Corporate', desc: 'For large companies, priced per person', recursos: ['Everything in Premium', 'AI and reports grow with the number of people', 'HR with branches and groups with several CNPJs', 'Payment approval, permissions and audit trail'] },
+  es: { nome: 'Corporativo', desc: 'Para grandes empresas, con precio por persona', recursos: ['Todo de Premium', 'IA e informes crecen con el número de personas', 'RR. HH. con filiales y grupos con varios CNPJ', 'Aprobación de pagos, permisos y registro de auditoría'] },
 }

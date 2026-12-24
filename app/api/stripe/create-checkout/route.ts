@@ -5,6 +5,7 @@ import * as Sentry from '@sentry/nextjs'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { PLANOS, TESTE, INAUGURACAO, ehPlano } from '@/lib/planos'
+import { PLANO_CORPORATIVO, contratoDaProposta, pessoasValidas, sugerirProposta } from '@/lib/propostaCorporativa'
 import { exigirLeitura } from '@/lib/erroUiHelpers'
 
 // Criado no 1º uso (lib/supabaseServico): sem a chave, só esta rota falha — a publicação do site segue
@@ -40,10 +41,19 @@ export async function POST(request: NextRequest) {
   const userId = user.id
   const email = user.email
   try {
-    const { plano, periodo } = await request.json()
-    if (!ehPlano(plano)) return NextResponse.json({ error: 'Plano inválido' }, { status: 400 })
+    const { plano, periodo, pessoas } = await request.json()
+    const corporativo = plano === PLANO_CORPORATIVO && pessoasValidas(pessoas)
+    if (!corporativo && !ehPlano(plano)) return NextResponse.json({ error: 'Plano inválido' }, { status: 400 })
     const anual = periodo === 'anual'
-    const dadosPlano = PLANOS[plano]
+    // Corporativo: o navegador só diz quantas pessoas; preço e limites são calculados aqui, a partir do Premium.
+    const corp = corporativo ? sugerirProposta(pessoas, anual ? 'anual' : 'mensal') : null
+    const valor = corp ? corp.valor_centavos : ehPlano(plano) ? (anual ? PLANOS[plano].anualPorMesCentavos * 12 : PLANOS[plano].mensalCentavos) : 0
+    const nome = ehPlano(plano) ? PLANOS[plano].nome.pt : `Corporativo — ${pessoas} pessoas`
+    if (corp) {
+      // Os limites ficam na empresa: sem empresa cadastrada, o pagamento não teria o que liberar.
+      const empresas = await exigirLeitura(() => supabase.from('empresas').select('id').eq('user_id', userId).limit(1), 'create-checkout:empresa')
+      if (!empresas?.length) return NextResponse.json({ error: 'sem_empresa' }, { status: 409 })
+    }
 
     // Teste grátis só na 1ª assinatura (quem já assinou antes não ganha outro teste).
     const perfil = await exigirLeitura(() => supabase.from('perfis').select('stripe_customer_id, stripe_subscription_id').eq('user_id', userId).maybeSingle(), "create-checkout:46")
@@ -58,9 +68,9 @@ export async function POST(request: NextRequest) {
         quantity: 1,
         price_data: {
           currency: 'brl',
-          unit_amount: anual ? dadosPlano.anualPorMesCentavos * 12 : dadosPlano.mensalCentavos,
+          unit_amount: valor,
           recurring: { interval: anual ? 'year' : 'month' },
-          product_data: { name: `Axioma AI.Tech — Plano ${dadosPlano.nome.pt}${anual ? ' (anual)' : ''}` },
+          product_data: { name: `Axioma AI.Tech — Plano ${nome}${anual ? ' (anual)' : ''}` },
         },
       }],
       // Teste de 7 dias COM cartão obrigatório
@@ -71,7 +81,7 @@ export async function POST(request: NextRequest) {
       locale: 'pt-BR',
       success_url: `${SITE_URL}/dashboard?assinatura=sucesso&plano=${plano}`,
       cancel_url: `${SITE_URL}/cadastro?checkout=cancelado`,
-      metadata: { userId, plano, assinatura_anterior: perfil?.stripe_subscription_id ?? '' }, // troca de plano: o webhook encerra a anterior
+      metadata: { userId, plano, assinatura_anterior: perfil?.stripe_subscription_id ?? '', ...(corp ? { contrato: JSON.stringify(contratoDaProposta({ pessoas, ...corp })) } : {}) }, // troca de plano: o webhook encerra a anterior
       custom_text: {
         submit: {
           message: primeiraVez

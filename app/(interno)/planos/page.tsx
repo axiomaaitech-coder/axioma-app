@@ -83,7 +83,7 @@ export default function Planos() {
   ] as const).map((p) => ({ ...p, ...PLANOS[p.id], recursos: PLANO_RECURSOS[p.id][lang], desc: PLANO_DESCRICAO[p.id][lang], badge: p.destaque ? txt.popular : null }))
 
   // Checkout com Stripe (teste de 7 dias + cupom de inauguração no servidor)
-  async function assinar(planoId: string) {
+  async function assinar(planoId: string, pessoas?: number) {
     setLoadingPlano(planoId)
     setErro(null)
     try {
@@ -97,7 +97,7 @@ export default function Planos() {
       const response = await fetch('/api/stripe/create-checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plano: planoId, periodo }), // quem assina sai da sessão no servidor, nunca daqui
+        body: JSON.stringify({ plano: planoId, periodo, pessoas }), // quem assina sai da sessão no servidor, nunca daqui
       })
 
       const data = await response.json()
@@ -264,7 +264,8 @@ export default function Planos() {
           })}
         </div>
 
-        <PlanoCorporativo lang={lang} />
+        <PlanoCorporativo lang={lang} periodo={periodo} botao={loadingPlano === 'corporate' ? txt.processando : txt.assinar}
+          onComprar={(pessoas) => assinar('corporate', pessoas)} carregando={loadingPlano === 'corporate'} desativado={!!loadingPlano} />
 
         {/* Rodapé */}
         <p className="text-center text-xs mt-12" style={{ color: TEXTO_MUTED }}>{txt.recarga}</p>

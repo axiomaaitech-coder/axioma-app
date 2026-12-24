@@ -32,8 +32,10 @@ async function espelharNaEmpresa(userIds: string[], campos: Record<string, unkno
   if (error) throw new Error(error.message)
 }
 
-// PLANO CORPORATIVO pago: limites combinados na proposta (vão para a coluna contrato da empresa).
-async function contratoPago(propostaId: string) {
+// PLANO CORPORATIVO pago: limites da compra direta (calculados pelo servidor no checkout) ou combinados na proposta (vão para a coluna contrato da empresa).
+async function contratoPago(meta: Stripe.Metadata) {
+  if (meta.contrato) return JSON.parse(meta.contrato) as ReturnType<typeof contratoDaProposta>
+  const propostaId = meta.proposta
   const { data, error } = await supabase.from('propostas_corporativas').select('pessoas, ia_openai, ia_anthropic, ia_nota, relatorios').eq('id', propostaId).maybeSingle()
   if (error || !data) throw new Error(`proposta corporativa ${propostaId}: ${error?.message || 'não encontrada'}`) // 500: a Stripe tenta de novo
   return contratoDaProposta(data as NovaProposta)
@@ -107,7 +109,7 @@ export async function POST(request: NextRequest) {
         const plano = session.metadata?.plano
         const corporativo = plano === PLANO_CORPORATIVO
         if (userId && plano) {
-          const contrato = corporativo ? await contratoPago(session.metadata!.proposta) : null
+          const contrato = corporativo ? await contratoPago(session.metadata!) : null
           // Fim do teste grátis (a IA do teste vale só nos 3 primeiros dias — ia_situacao no banco).
           // Falha aqui devolve 500 e a Stripe tenta de novo: gravar sem a data daria IA sem o limite do teste.
           let testeAte: string | null = null
@@ -147,7 +149,7 @@ export async function POST(request: NextRequest) {
             .select('id')
           if (eEmp || !empAtivadas?.length) logFalhaWebhook('empresas', 'update plano (checkout.session.completed)', eEmp?.message || '0 empresas encontradas', { userId, plano })
           if (eEmp) throw new Error(eEmp.message)
-          if (corporativo) await marcarPropostaPaga(session, userId)
+          if (corporativo && session.metadata?.proposta) await marcarPropostaPaga(session, userId)
           // Por último, com o plano novo já liberado. Falhou = 500 e a Stripe tenta de novo.
           if (session.subscription) await encerrarAssinaturasAnteriores(session.subscription as string, novaCriada, [session.metadata?.assinatura_anterior, antes?.stripe_subscription_id])
         }

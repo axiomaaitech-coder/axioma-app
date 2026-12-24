@@ -1193,7 +1193,7 @@ export default function LandingPage() {
               )
             })}
           </div>
-          <PlanoCorporativo lang={lang} />
+          <PlanoCorporativo lang={lang} botao={t.comecarGratis} onComprar={() => router.push('/cadastro')} />
           <p className="text-center text-xs mt-8 font-medium" style={{ color: '#4b5563' }}>{t.semCartao}</p>
         </div>
       </section>

@@ -39,11 +39,15 @@ export function sugerirProposta(pessoas: number, periodo: 'mensal' | 'anual') {
   return { valor_centavos: proporcional(cobranca), ia_openai: proporcional(p.ia.openai), ia_anthropic: proporcional(p.ia.anthropic), ia_nota: proporcional(p.ia.nota), relatorios: proporcional(p.relatorios) }
 }
 
+// Compra direta no site: até 10 pessoas o Premium já atende; acima do teto, só por proposta.
+export const CORPORATIVO_MIN = PLANOS.enterprise.pessoas + 1, CORPORATIVO_MAX = 1000
+export const pessoasValidas = (n: unknown): n is number => inteiro(n, CORPORATIVO_MIN, CORPORATIVO_MAX)
+
 // "12.500,90" ou "12500,90" → centavos; qualquer outra coisa → NaN (validarProposta recusa).
 export const centavosDe = (v: string) => /^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(v.trim()) ? Math.round(Number(v.trim().replace(/\./g, '').replace(',', '.')) * 100) : NaN
 
 // Limites gravados na empresa (coluna contrato), lidos por equipe_vagas e ia_situacao.
-export const contratoDaProposta = (p: NovaProposta) =>
+export const contratoDaProposta = (p: Pick<NovaProposta, 'pessoas' | 'ia_openai' | 'ia_anthropic' | 'ia_nota' | 'relatorios'>) =>
   ({ pessoas: p.pessoas, openai: p.ia_openai, anthropic: p.ia_anthropic, nota: p.ia_nota, relatorios: p.relatorios })
 
 export const ehDoCliente = (p: { cliente_email: string }, email: string) => p.cliente_email === email.trim().toLowerCase()

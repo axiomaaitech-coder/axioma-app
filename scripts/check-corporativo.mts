@@ -164,6 +164,21 @@ await ev('checkout.session.completed', { customer: 'cus2', subscription: 'A', me
 chamadas.length = 0; T.perfis = []; await ev('checkout.session.completed', { customer: 'c9', subscription: 'B', metadata: { userId: 'zz', plano: 'pro', assinatura_anterior: '' } }); assert.deepEqual(chamadas, [])
 ok('troca de plano: encerra só a assinatura anterior, com crédito se em dia, e o plano novo continua')
 
+// 5c. Compra direta no site: o navegador só informa as pessoas; preço e limites vêm do servidor
+T.perfis = []; T.empresas.push({ id: 'g1', user_id: 'grande' }); como('grande', 'g@g.com')
+for (const pessoas of [undefined, 10, 1001, 11.5, '25', -1]) assert.equal((await post({ plano: 'corporate', pessoas }, checkout)).s, 400, String(pessoas))
+for (const [periodo, pessoas, centavos] of [['mensal', 11, 65769], ['mensal', 25, 149475], ['anual', 100, 5974800], ['mensal', 1000, 5979000]] as const) {
+  const n = Object.keys(sessoes).length
+  assert.equal((await post({ plano: 'corporate', periodo, pessoas, valor_centavos: 1 }, checkout)).s, 200)
+  assert.equal(Object.values(sessoes)[n].line_items[0].price_data.unit_amount, centavos)
+}
+const direta = Object.values(sessoes).at(-2)!
+await ev('checkout.session.completed', { customer: 'c7', subscription: 'B', metadata: direta.metadata })
+const g1 = T.empresas.find((x) => x.id === 'g1')!
+assert.equal(g1.plano, 'corporate'); assert.deepEqual(g1.contrato, { pessoas: 100, openai: 20000, anthropic: 3000, nota: 2500, relatorios: 3000 })
+como('sozinho', 's@s.com'); assert.equal((await post({ plano: 'corporate', pessoas: 20 }, checkout)).j.error, 'sem_empresa')
+ok('compra direta: preço por pessoa calculado no servidor e limites liberados')
+
 // 6. Cancelar proposta fecha a página de pagamento aberta
 como('elias', 'e@a.com'); const c = (await post({ acao: 'criar', proposta: boa })).j.proposta.id
 como('cli', 'diretor@grande.com'); await post({ acao: 'pagar', id: c })
