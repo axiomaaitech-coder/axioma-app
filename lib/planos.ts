@@ -74,7 +74,7 @@ export const podeGerarRelatorio = (usadas: Set<string>, chave: string, limite: n
 
 // Plano Corporativo (grandes empresas): preço sob consulta, sem checkout comum (paga por proposta: lib/propostaCorporativa) — fica fora de PLANOS de propósito, para nunca
 // chegar ao Stripe. CONTATO_CORPORATIVO recebe "mailto:..." ou "https://wa.me/55..."; vazio = o cartão não aparece no site.
-export const CONTATO_CORPORATIVO: string = ''
+export const CONTATO_CORPORATIVO: string = 'mailto:axioma.ai.tech@gmail.com?subject=Axioma%20Corporativo'
 export const CORPORATIVO: Record<'pt' | 'en' | 'es', { nome: string; desc: string; preco: string; pessoas: string; recursos: string[]; botao: string }> = {
   pt: { nome: 'Corporativo', desc: 'Para grandes empresas, com proposta própria', preco: 'Sob consulta', pessoas: 'Número de pessoas sob medida', recursos: ['Tudo do Premium', 'Número de pessoas e volume de IA definidos na proposta', 'RH com filiais e grupos com vários CNPJs', 'Aprovação de pagamentos, permissões e trilha de auditoria'], botao: 'Falar com a equipe' },
   en: { nome: 'Corporate', desc: 'For large companies, with a tailored proposal', preco: 'On request', pessoas: 'Tailored number of people', recursos: ['Everything in Premium', 'Number of people and AI volume set in the proposal', 'HR with branches and groups with several CNPJs', 'Payment approval, permissions and audit trail'], botao: 'Talk to our team' },
