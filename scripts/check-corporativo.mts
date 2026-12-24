@@ -67,22 +67,20 @@ const rota = await import('../app/api/stripe/corporativo/route')
 const checkout = await import('../app/api/stripe/create-checkout/route')
 const webhook = await import('../app/api/stripe/webhook/route')
 
-// 1. Sugestão a partir do Premium (contas à mão: 597,90 / 10 = 59,79 por pessoa)
-assert.deepEqual(P.sugerirProposta(100, 'mensal'), { valor_centavos: 597900, ia_openai: 20000, ia_anthropic: 3000, ia_nota: 2500, relatorios: 3000 })
-assert.equal(P.sugerirProposta(25, 'mensal').valor_centavos, 149475)
-assert.equal(P.sugerirProposta(100, 'anual').valor_centavos, 5974800) // 497,90 × 12 × 10
-assert.equal(P.sugerirProposta(3, 'mensal').valor_centavos, 59790)
+// 1. Preço fechado do plano (decisão do Elias) e ponto de partida da proposta
+assert.deepEqual(P.valoresDoCorporativo('mensal'), { valor_centavos: 89790, pessoas: 25, ia_openai: 3000, ia_anthropic: 450, ia_nota: 375, relatorios: 450 })
+assert.equal(P.valoresDoCorporativo('anual').valor_centavos, 897480) // 747,90 × 12
 assert.equal(P.centavosDe('12.500,90'), 1250090); assert.equal(P.centavosDe('5979'), 597900)
 for (const v of ['', '12.50', 'abc', '-5', '1,234']) assert.ok(Number.isNaN(P.centavosDe(v)), v)
-ok('valor sugerido pelo Premium e leitura do valor digitado')
+ok('preço fechado do Corporativo e leitura do valor digitado')
 
 // 2. Validação e limites
-const boa = { cliente_nome: 'Grande SA', cliente_email: ' Diretor@Grande.com ', periodo: 'mensal', pessoas: 100, ...P.sugerirProposta(100, 'mensal') }
+const boa = { cliente_nome: 'Grande SA', cliente_email: ' Diretor@Grande.com ', periodo: 'mensal', pessoas: 100, valor_centavos: 597900, ia_openai: 20000, ia_anthropic: 3000, ia_nota: 2500, relatorios: 3000 }
 assert.equal(P.validarProposta(boa)?.cliente_email, 'diretor@grande.com')
 for (const ruim of [{ valor_centavos: NaN }, { valor_centavos: 99 }, { valor_centavos: '597900' }, { pessoas: 0 }, { pessoas: 1.5 }, { ia_nota: -1 }, { periodo: 'x' }, { cliente_email: 'x' }, { cliente_nome: ' ' }]) assert.equal(P.validarProposta({ ...boa, ...ruim }), null, JSON.stringify(ruim))
 assert.equal(limiteRelatorios({ plano: 'corporate', relatorios: 3000 }), 3000)
 assert.equal(limiteRelatorios({ plano: 'enterprise', relatorios: null }), 300)
-assert.equal(ehPlano('corporate'), false)
+assert.equal(ehPlano('corporate'), true); assert.equal(limiteRelatorios({ plano: 'corporate', relatorios: 450 }), 450)
 ok('proposta inválida recusada; limites dos outros planos iguais')
 
 // 3. Rota
@@ -105,7 +103,6 @@ const [p1, p2] = await Promise.all([post({ acao: 'pagar', id, valor_centavos: 1 
 assert.equal(p1.j.url, p2.j.url); assert.equal(Object.keys(sessoes).length, 1)
 const sessao = Object.values(sessoes)[0]
 assert.equal(sessao.line_items[0].price_data.unit_amount, 597900); assert.equal(sessao.discounts, undefined); assert.equal(sessao.metadata.assinatura_anterior, 'sub_velha')
-assert.equal((await post({ plano: 'corporate' }, checkout)).s, 400)
 ok('só administrador cria; só o cliente certo paga; preço vem do banco; dois cliques = uma cobrança')
 
 como('semempresa', 'novo@x.com'); T.propostas_corporativas.push({ ...T.propostas_corporativas[0], id: crypto.randomUUID(), cliente_email: 'novo@x.com', stripe_session_id: null })
@@ -164,22 +161,21 @@ await ev('checkout.session.completed', { customer: 'cus2', subscription: 'A', me
 chamadas.length = 0; T.perfis = []; await ev('checkout.session.completed', { customer: 'c9', subscription: 'B', metadata: { userId: 'zz', plano: 'pro', assinatura_anterior: '' } }); assert.deepEqual(chamadas, [])
 ok('troca de plano: encerra só a assinatura anterior, com crédito se em dia, e o plano novo continua')
 
-// 5c. Compra direta no site: o navegador só informa as pessoas; preço e limites vêm do servidor
+// 5c. Compra direta no site: preço fechado, sem depender de nada que o navegador mande
 T.perfis = []; T.empresas.push({ id: 'g1', user_id: 'grande' }); como('grande', 'g@g.com')
-for (const pessoas of [undefined, 10, 1001, 11.5, '25', -1]) assert.equal((await post({ plano: 'corporate', pessoas }, checkout)).s, 400, String(pessoas))
-for (const [periodo, pessoas, centavos] of [['mensal', 11, 65769], ['mensal', 25, 149475], ['anual', 100, 5974800], ['mensal', 1000, 5979000]] as const) {
+for (const [periodo, centavos] of [['mensal', 89790], ['anual', 897480]] as const) {
   const n = Object.keys(sessoes).length
-  assert.equal((await post({ plano: 'corporate', periodo, pessoas, valor_centavos: 1 }, checkout)).s, 200)
+  assert.equal((await post({ plano: 'corporate', periodo, pessoas: 500, valor_centavos: 1 }, checkout)).s, 200)
   assert.equal(Object.values(sessoes)[n].line_items[0].price_data.unit_amount, centavos)
-  assert.deepEqual(Object.values(sessoes)[n].discounts, periodo === 'anual' ? undefined : [{ coupon: 'c' }]) // desconto só no mensal
 }
-const direta = Object.values(sessoes).at(-2)!
+const direta = Object.values(sessoes).at(-1)!
 await ev('checkout.session.completed', { customer: 'c7', subscription: 'B', metadata: direta.metadata })
 const g1 = T.empresas.find((x) => x.id === 'g1')!
-assert.equal(g1.plano, 'corporate'); assert.deepEqual(g1.contrato, { pessoas: 100, openai: 20000, anthropic: 3000, nota: 2500, relatorios: 3000 })
-como('sozinho', 's@s.com'); assert.equal((await post({ plano: 'corporate', pessoas: 20 }, checkout)).j.error, 'sem_empresa')
-ok('compra direta: preço por pessoa calculado no servidor e limites liberados')
+assert.equal(g1.plano, 'corporate'); assert.deepEqual(g1.contrato, { pessoas: 25, openai: 3000, anthropic: 450, nota: 375, relatorios: 450 })
+como('sozinho', 's@s.com'); assert.equal((await post({ plano: 'corporate' }, checkout)).j.error, 'sem_empresa')
+ok('compra direta: preço fechado e limites liberados')
 
+como('grande', 'g@g.com')
 for (const [periodo, com] of [['mensal', true], ['anual', false]] as const) {
   const n = Object.keys(sessoes).length; await post({ plano: 'pro', periodo }, checkout)
   assert.equal(!!Object.values(sessoes)[n].discounts, com, periodo)

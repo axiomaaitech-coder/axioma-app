@@ -19,9 +19,9 @@ const pt: DocumentoAxioma = {
       ['Essencial', 'R$ 149,90', '2', 'Tudo do MEI + contabilidade completa (Livro Razão, Balancete, DRE contábil, Fiscal, área do contador), contas a pagar e a receber (com pagamento por dentro de Contas a Pagar), clientes, fornecedores, inadimplência, estoque, tesouraria, endividamento, metas, investimentos, simulações, Open Finance (Pluggy) com conciliação do extrato, importação de documentos com IA, IA Financeira, conferência diária, rastreabilidade e equipe com hierarquia.'],
       ['Empresa (mais escolhido)', 'R$ 297,90', '5', 'Tudo do Essencial + IA Tributária e Reforma Tributária, PDV ligado ao estoque e ao financeiro, Centros de Custo, relatórios gerenciais, Painel de Risco e Métricas do CFO.'],
       ['Premium', 'R$ 597,90', '10', 'Tudo do Empresa + Nexus e o José (inteligência de mercado), várias empresas na mesma conta e suporte prioritário.'],
-      ['Corporativo', 'R$ 59,79 por pessoa', '11 a 1.000', 'Para grandes empresas: tudo do Premium, com IA e relatórios na proporção do número de pessoas.'],
+      ['Corporativo', 'R$ 897,90', '25', 'Para grandes empresas: tudo do Premium, com mais pessoas, mais IA e mais relatórios.'],
     ] } },
-    { p: 'No topo da tela, a chave **Mensal / Anual** troca os preços. O **anual** dá **2 meses grátis**: MEI R$ 49,90/mês, Essencial R$ 124,90/mês, Empresa R$ 247,90/mês e Premium R$ 497,90/mês, cobrados uma vez por ano.' },
+    { p: 'No topo da tela, a chave **Mensal / Anual** troca os preços. O **anual** dá **2 meses grátis**: MEI R$ 49,90/mês, Essencial R$ 124,90/mês, Empresa R$ 247,90/mês, Premium R$ 497,90/mês e Corporativo R$ 747,90/mês, cobrados uma vez por ano.' },
     { p: '**Inauguração:** **30% de desconto nos 3 primeiros meses do plano mensal**, só para as **100 primeiras empresas**. O plano anual não entra no desconto, porque já tem 2 meses grátis. O desconto entra sozinho no pagamento; quando as 100 vagas acabam, o preço volta ao normal. Recarga de IA não tem desconto.' },
 
     { h1: 'IA incluída por mês' },
@@ -31,10 +31,11 @@ const pt: DocumentoAxioma = {
       ['Essencial', '500', '60', '60'],
       ['Empresa', '1.000', '120', '120'],
       ['Premium', '2.000', '300', '250'],
+      ['Corporativo', '3.000', '450', '375'],
     ] } },
     { lista: [
       '**IA avançada** = IA Financeira, IA Tributária, José (Nexus) e relatórios complexos. **IA comum** = as demais perguntas à IA. **Notas** = nota fiscal ou guia do DAS lida pela IA a partir de PDF ou foto.',
-      '**Relatórios executivos em PDF** (tela Relatórios e cartão das IAs), por ciclo: teste grátis 3, MEI 10, Essencial 40, Empresa 100 e Premium 300. Conta só relatório diferente: baixar de novo o mesmo não gasta outro.',
+      '**Relatórios executivos em PDF** (tela Relatórios e cartão das IAs), por ciclo: teste grátis 3, MEI 10, Essencial 40, Empresa 100, Premium 300 e Corporativo 450. Conta só relatório diferente: baixar de novo o mesmo não gasta outro.',
       'O saldo é da **empresa** (a equipe toda usa o mesmo) e **volta cheio todo mês**, no dia da cobrança.',
       'Acabou antes do fim do mês? Compre uma **recarga** com o cartão em **Config → Uso da IA** (manual 41): +100 IA comum por R$ 29,90, +20 IA avançada por R$ 19,90 ou +20 notas por R$ 14,90. A recarga não vence enquanto a assinatura estiver ativa.',
       'Se a IA não responder ou não conseguir ler o documento, a pergunta **não é descontada**.',
@@ -49,7 +50,7 @@ const pt: DocumentoAxioma = {
     ] },
     { p: 'A primeira assinatura começa com **7 dias grátis** — o cartão é pedido no início e a primeira cobrança só acontece no 8º dia. A **IA funciona só nos 3 primeiros dias** do teste, com o saldo do teste; depois o Axioma segue liberado até o fim do teste, sem IA (ou com recarga). Cancele antes do fim do teste e não paga nada. **Sem fidelidade.** Quem já assinou antes não ganha um novo teste.' },
 
-    { p: '**Plano Corporativo:** escolha o número de pessoas no cartão. O preço e a IA do mês aparecem na hora (no anual, R$ 49,79 por pessoa ao mês). Clique em **Começar agora** e pague com cartão, como nos outros planos. Se a equipe Axioma enviou uma **proposta**, entre com o e-mail que a recebeu e abra o link.' },
+    { p: '**Proposta do Corporativo:** se a equipe Axioma combinou com você um valor ou um número de pessoas diferente, você recebe um link. Entre com o e-mail que recebeu a proposta, abra o link, confira os dados e pague com cartão.' },
     { p: '**Trocar de plano:** escolha o novo plano nesta tela e conclua o pagamento. O plano novo começa na hora, o anterior é encerrado sozinho (você nunca paga os dois) e o valor já pago e não usado vira **crédito** nas próximas cobranças.' },
 
     { h1: 'Assinatura da empresa' },
@@ -76,9 +77,9 @@ const en: DocumentoAxioma = {
       ['Essential', 'R$ 149.90', '2', 'Everything in MEI + full accounting (General Ledger, Trial Balance, accounting P&L, Tax, accountant area), payables and receivables (with payment from inside Accounts Payable), customers, suppliers, defaults, inventory, treasury, debt, goals, investments, simulations, Open Finance (Pluggy) with statement reconciliation, AI document import, Financial AI, daily check, traceability and team with hierarchy.'],
       ['Business (most chosen)', 'R$ 297.90', '5', 'Everything in Essential + Tax AI and Tax Reform, POS linked to inventory and finance, Cost Centers, management reports, Risk Panel and CFO Metrics.'],
       ['Premium', 'R$ 597.90', '10', 'Everything in Business + Nexus and José (market intelligence), several companies in one account and priority support.'],
-      ['Corporate', 'R$ 59.79 per person', '11 to 1,000', 'For large companies: everything in Premium, with AI and reports in proportion to the number of people.'],
+      ['Corporate', 'R$ 897.90', '25', 'For large companies: everything in Premium, with more people, more AI and more reports.'],
     ] } },
-    { p: 'At the top of the screen, the **Monthly / Yearly** switch changes the prices. **Yearly** gives **2 months free**: MEI R$ 49.90/mo, Essential R$ 124.90/mo, Business R$ 247.90/mo and Premium R$ 497.90/mo, billed once a year.' },
+    { p: 'At the top of the screen, the **Monthly / Yearly** switch changes the prices. **Yearly** gives **2 months free**: MEI R$ 49.90/mo, Essential R$ 124.90/mo, Business R$ 247.90/mo, Premium R$ 497.90/mo and Corporate R$ 747.90/mo, billed once a year.' },
     { p: '**Launch offer:** **30% off for the first 3 months of the monthly plan**, only for the **first 100 companies**. The yearly plan is not included, as it already has 2 months free. The discount is applied automatically at payment; when the 100 spots run out, the price goes back to normal. AI top-ups have no discount.' },
 
     { h1: 'AI included per month' },
@@ -88,10 +89,11 @@ const en: DocumentoAxioma = {
       ['Essential', '500', '60', '60'],
       ['Business', '1,000', '120', '120'],
       ['Premium', '2,000', '300', '250'],
+      ['Corporate', '3,000', '450', '375'],
     ] } },
     { lista: [
       '**Advanced AI** = Financial AI, Tax AI, José (Nexus) and complex reports. **Standard AI** = all other AI questions. **Invoices** = an invoice or DAS slip read by AI from a PDF or photo.',
-      '**Executive PDF reports** (Reports screen and AI cards), per cycle: free trial 3, MEI 10, Essential 40, Business 100 and Premium 300. Only different reports count: downloading the same one again does not use another.',
+      '**Executive PDF reports** (Reports screen and AI cards), per cycle: free trial 3, MEI 10, Essential 40, Business 100, Premium 300 and Corporate 450. Only different reports count: downloading the same one again does not use another.',
       'The balance belongs to the **company** (the whole team shares it) and **refills every month** on the billing day.',
       'Ran out before the end of the month? Buy a **top-up** with your card in **Settings → AI usage** (manual 41): +100 standard AI for R$ 29.90, +20 advanced AI for R$ 19.90 or +20 invoices for R$ 14.90. Top-ups do not expire while the subscription is active.',
       'If the AI does not answer or cannot read the document, the question is **not deducted**.',
@@ -106,7 +108,7 @@ const en: DocumentoAxioma = {
     ] },
     { p: 'The first subscription starts with **7 days free** — the card is requested at the start and the first charge only happens on day 8. **AI works only in the first 3 days** of the trial, with the trial balance; after that Axioma stays open until the trial ends, without AI (or with a top-up). Cancel before the trial ends and pay nothing. **No commitment.** Anyone who has subscribed before does not get a new trial.' },
 
-    { p: '**Corporate plan:** choose the number of people on the card. The price and monthly AI appear right away (yearly, R$ 49.79 per person per month). Click **Start now** and pay by card, as with the other plans. If the Axioma team sent you a **proposal**, sign in with the email that received it and open the link.' },
+    { p: '**Corporate proposal:** if the Axioma team agreed with you on a different price or number of people, you receive a link. Sign in with the email that received the proposal, open the link, check the details and pay by card.' },
     { p: '**Changing plans:** choose the new plan on this screen and complete the payment. The new plan starts right away, the previous one ends automatically (you never pay for both) and the amount already paid and not used becomes **credit** on your next charges.' },
 
     { h1: 'Company subscription' },
@@ -133,9 +135,9 @@ const es: DocumentoAxioma = {
       ['Esencial', 'R$ 149,90', '2', 'Todo de MEI + contabilidad completa (Libro Mayor, Balance de Comprobación, Estado de Resultados contable, Fiscal, área del contador), cuentas por pagar y cobrar (con pago desde dentro de Cuentas por Pagar), clientes, proveedores, morosidad, inventario, tesorería, endeudamiento, metas, inversiones, simulaciones, Open Finance (Pluggy) con conciliación del extracto, importación de documentos con IA, IA Financiera, conciliación diaria, trazabilidad y equipo con jerarquía.'],
       ['Empresa (más elegido)', 'R$ 297,90', '5', 'Todo de Esencial + IA Tributaria y Reforma Tributaria, PDV conectado al inventario y a las finanzas, Centros de Costo, informes de gestión, Panel de Riesgo y Métricas del CFO.'],
       ['Premium', 'R$ 597,90', '10', 'Todo de Empresa + Nexus y José (inteligencia de mercado), varias empresas en la misma cuenta y soporte prioritario.'],
-      ['Corporativo', 'R$ 59,79 por persona', '11 a 1.000', 'Para grandes empresas: todo de Premium, con IA e informes en proporción al número de personas.'],
+      ['Corporativo', 'R$ 897,90', '25', 'Para grandes empresas: todo de Premium, con más personas, más IA y más informes.'],
     ] } },
-    { p: 'Arriba de la pantalla, el selector **Mensual / Anual** cambia los precios. El **anual** da **2 meses gratis**: MEI R$ 49,90/mes, Esencial R$ 124,90/mes, Empresa R$ 247,90/mes y Premium R$ 497,90/mes, cobrados una vez al año.' },
+    { p: 'Arriba de la pantalla, el selector **Mensual / Anual** cambia los precios. El **anual** da **2 meses gratis**: MEI R$ 49,90/mes, Esencial R$ 124,90/mes, Empresa R$ 247,90/mes, Premium R$ 497,90/mes y Corporativo R$ 747,90/mes, cobrados una vez al año.' },
     { p: '**Inauguración:** **30% de descuento los primeros 3 meses del plan mensual**, solo para las **100 primeras empresas**. El plan anual no entra en el descuento, porque ya tiene 2 meses gratis. El descuento se aplica solo en el pago; cuando se acaban los 100 cupos, el precio vuelve a lo normal. La recarga de IA no tiene descuento.' },
 
     { h1: 'IA incluida por mes' },
@@ -145,10 +147,11 @@ const es: DocumentoAxioma = {
       ['Esencial', '500', '60', '60'],
       ['Empresa', '1.000', '120', '120'],
       ['Premium', '2.000', '300', '250'],
+      ['Corporativo', '3.000', '450', '375'],
     ] } },
     { lista: [
       '**IA avanzada** = IA Financiera, IA Tributaria, José (Nexus) e informes complejos. **IA común** = las demás preguntas a la IA. **Facturas** = factura o guía del DAS leída por IA desde PDF o foto.',
-      '**Informes ejecutivos en PDF** (pantalla Informes y tarjeta de las IAs), por ciclo: prueba gratis 3, MEI 10, Esencial 40, Empresa 100 y Premium 300. Solo cuenta un informe diferente: descargar de nuevo el mismo no gasta otro.',
+      '**Informes ejecutivos en PDF** (pantalla Informes y tarjeta de las IAs), por ciclo: prueba gratis 3, MEI 10, Esencial 40, Empresa 100, Premium 300 y Corporativo 450. Solo cuenta un informe diferente: descargar de nuevo el mismo no gasta otro.',
       'El saldo es de la **empresa** (todo el equipo usa el mismo) y **vuelve completo cada mes**, el día del cobro.',
       '¿Se acabó antes de fin de mes? Compre una **recarga** con tarjeta en **Config → Uso de la IA** (manual 41): +100 IA común por R$ 29,90, +20 IA avanzada por R$ 19,90 o +20 facturas por R$ 14,90. La recarga no vence mientras la suscripción esté activa.',
       'Si la IA no responde o no logra leer el documento, la pregunta **no se descuenta**.',
@@ -163,7 +166,7 @@ const es: DocumentoAxioma = {
     ] },
     { p: 'La primera suscripción empieza con **7 días gratis** — la tarjeta se pide al inicio y el primer cobro solo ocurre el día 8. La **IA funciona solo los 3 primeros días** de la prueba, con el saldo de la prueba; después Axioma sigue abierto hasta el fin de la prueba, sin IA (o con recarga). Cancele antes del fin de la prueba y no paga nada. **Sin permanencia.** Quien ya se suscribió antes no recibe una nueva prueba.' },
 
-    { p: '**Plan Corporativo:** elija el número de personas en la tarjeta. El precio y la IA del mes aparecen al instante (en el anual, R$ 49,79 por persona al mes). Haga clic en **Empezar ahora** y pague con tarjeta, como en los otros planes. Si el equipo de Axioma le envió una **propuesta**, entre con el e-mail que la recibió y abra el enlace.' },
+    { p: '**Propuesta del Corporativo:** si el equipo de Axioma acordó con usted un valor o un número de personas diferente, recibe un enlace. Entre con el e-mail que recibió la propuesta, abra el enlace, revise los datos y pague con tarjeta.' },
     { p: '**Cambiar de plan:** elija el nuevo plan en esta pantalla y complete el pago. El plan nuevo empieza al instante, el anterior se termina solo (nunca paga los dos) y el valor ya pagado y no usado se convierte en **crédito** en los próximos cobros.' },
 
     { h1: 'Suscripción de la empresa' },

@@ -2,7 +2,7 @@
 // a rota /api/stripe/corporativo e o webhook usam estas mesmas funções. SQL: PLANO-CORPORATIVO-SQL.sql.
 import { PLANOS } from './planos'
 
-export const PLANO_CORPORATIVO = 'corporate' // de propósito fora de PLANOS: o checkout comum recusa
+export const PLANO_CORPORATIVO = 'corporate'
 
 export type Proposta = {
   id: string; cliente_nome: string; cliente_email: string; valor_centavos: number; periodo: 'mensal' | 'anual'
@@ -30,18 +30,11 @@ export function validarProposta(x: Record<string, unknown> | null | undefined): 
   }
 }
 
-// Valor sugerido (Elias 2026-12-24): o Premium por pessoa × número de pessoas; IA e relatórios na mesma proporção.
-// Nunca abaixo do Premium. É só sugestão: quem cria a proposta pode mudar cada número.
-export function sugerirProposta(pessoas: number, periodo: 'mensal' | 'anual') {
-  const p = PLANOS.enterprise
-  const cobranca = periodo === 'anual' ? p.anualPorMesCentavos * 12 : p.mensalCentavos
-  const proporcional = (v: number) => Math.round((v * Math.max(pessoas, p.pessoas)) / p.pessoas)
-  return { valor_centavos: proporcional(cobranca), ia_openai: proporcional(p.ia.openai), ia_anthropic: proporcional(p.ia.anthropic), ia_nota: proporcional(p.ia.nota), relatorios: proporcional(p.relatorios) }
+// Valores do plano Corporativo do site: vão no contrato da compra direta e são o ponto de partida da proposta.
+export function valoresDoCorporativo(periodo: 'mensal' | 'anual') {
+  const p = PLANOS[PLANO_CORPORATIVO]
+  return { valor_centavos: periodo === 'anual' ? p.anualPorMesCentavos * 12 : p.mensalCentavos, pessoas: p.pessoas, ia_openai: p.ia.openai, ia_anthropic: p.ia.anthropic, ia_nota: p.ia.nota, relatorios: p.relatorios }
 }
-
-// Compra direta no site: até 10 pessoas o Premium já atende; acima do teto, só por proposta.
-export const CORPORATIVO_MIN = PLANOS.enterprise.pessoas + 1, CORPORATIVO_MAX = 1000
-export const pessoasValidas = (n: unknown): n is number => inteiro(n, CORPORATIVO_MIN, CORPORATIVO_MAX)
 
 // "12.500,90" ou "12500,90" → centavos; qualquer outra coisa → NaN (validarProposta recusa).
 export const centavosDe = (v: string) => /^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(v.trim()) ? Math.round(Number(v.trim().replace(/\./g, '').replace(',', '.')) * 100) : NaN

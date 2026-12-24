@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react'
 import { useLanguage } from '../../../../lib/LanguageContext'
 import { cinzel } from '../../nexus/fonteJose'
 import { reais } from '../../../../lib/planos'
-import { centavosDe, sugerirProposta, type NovaProposta, type Proposta } from '../../../../lib/propostaCorporativa'
+import { centavosDe, valoresDoCorporativo, type NovaProposta, type Proposta } from '../../../../lib/propostaCorporativa'
 
 type Lang = 'pt' | 'en' | 'es'
 type Vista = Omit<Proposta, 'stripe_session_id' | 'stripe_subscription_id'>
@@ -18,7 +18,7 @@ const TXT = {
     tituloCliente: 'Sua proposta Corporativa', tituloAdmin: 'Propostas do plano Corporativo', subAdmin: 'Crie a proposta com o valor combinado e envie a mensagem ao cliente. O acesso é liberado sozinho após o pagamento.',
     nome: 'Empresa cliente', email: 'E-mail de login do cliente', valor: 'Valor por cobrança (R$)', periodo: 'Cobrança', mensal: 'Mensal', anual: 'Anual', porMes: 'por mês', porAno: 'por ano',
     pessoas: 'Pessoas por empresa', openai: 'IA comum por mês', anthropic: 'IA avançada por mês', nota: 'Notas lidas pela IA por mês', relatorios: 'Relatórios em PDF por mês',
-    sugestao: 'Valor, IA e relatórios são sugeridos pelo Premium, na proporção do número de pessoas. Ajuste o que quiser.',
+    sugestao: 'Os campos começam com os valores do plano Corporativo. Ajuste ao que foi combinado com o cliente.',
     criar: 'Criar proposta', pagar: 'Pagar com cartão', copiar: 'Copiar mensagem', copiada: 'Copiada', cancelar: 'Cancelar', confirmar: 'Confirmar cancelamento', nenhuma: 'Nenhuma proposta criada ainda.', validade: 'Válida até',
     renova: 'A assinatura é renovada automaticamente. Se você já tem um plano, ele é encerrado e o que não foi usado vira crédito.', seguro: 'Pagamento seguro via Stripe. O Axioma não vê os dados do cartão.', tentar: 'Tentar de novo',
     estado: { ok: 'Aguardando pagamento', paga: 'Paga', cancelada: 'Cancelada', vencida: 'Vencida' } as Record<string, string>,
@@ -29,7 +29,7 @@ const TXT = {
     tituloCliente: 'Your Corporate proposal', tituloAdmin: 'Corporate plan proposals', subAdmin: 'Create the proposal with the agreed price and send the message to the customer. Access is unlocked automatically after payment.',
     nome: 'Customer company', email: 'Customer login email', valor: 'Amount per charge (R$)', periodo: 'Billing', mensal: 'Monthly', anual: 'Yearly', porMes: 'per month', porAno: 'per year',
     pessoas: 'People per company', openai: 'Standard AI per month', anthropic: 'Advanced AI per month', nota: 'Invoices read by AI per month', relatorios: 'PDF reports per month',
-    sugestao: 'Price, AI and reports are suggested from Premium, in proportion to the number of people. Adjust anything you like.',
+    sugestao: 'The fields start with the Corporate plan values. Adjust them to what was agreed with the customer.',
     criar: 'Create proposal', pagar: 'Pay by card', copiar: 'Copy message', copiada: 'Copied', cancelar: 'Cancel', confirmar: 'Confirm cancellation', nenhuma: 'No proposals yet.', validade: 'Valid until',
     renova: 'The subscription renews automatically. If you already have a plan, it is ended and the unused part becomes credit.', seguro: 'Secure payment via Stripe. Axioma never sees your card details.', tentar: 'Try again',
     estado: { ok: 'Awaiting payment', paga: 'Paid', cancelada: 'Cancelled', vencida: 'Expired' } as Record<string, string>,
@@ -40,7 +40,7 @@ const TXT = {
     tituloCliente: 'Su propuesta Corporativa', tituloAdmin: 'Propuestas del plan Corporativo', subAdmin: 'Cree la propuesta con el valor acordado y envíe el mensaje al cliente. El acceso se libera solo después del pago.',
     nome: 'Empresa cliente', email: 'E-mail de acceso del cliente', valor: 'Valor por cobro (R$)', periodo: 'Cobro', mensal: 'Mensual', anual: 'Anual', porMes: 'por mes', porAno: 'por año',
     pessoas: 'Personas por empresa', openai: 'IA común por mes', anthropic: 'IA avanzada por mes', nota: 'Facturas leídas por IA por mes', relatorios: 'Informes en PDF por mes',
-    sugestao: 'Valor, IA e informes se sugieren a partir del Premium, en proporción al número de personas. Ajuste lo que quiera.',
+    sugestao: 'Los campos empiezan con los valores del plan Corporativo. Ajústelos a lo acordado con el cliente.',
     criar: 'Crear propuesta', pagar: 'Pagar con tarjeta', copiar: 'Copiar mensaje', copiada: 'Copiado', cancelar: 'Cancelar', confirmar: 'Confirmar cancelación', nenhuma: 'Todavía no hay propuestas.', validade: 'Válida hasta',
     renova: 'La suscripción se renueva automáticamente. Si ya tiene un plan, se termina y lo no usado se convierte en crédito.', seguro: 'Pago seguro vía Stripe. Axioma no ve los datos de la tarjeta.', tentar: 'Intentar de nuevo',
     estado: { ok: 'Esperando pago', paga: 'Pagada', cancelada: 'Cancelada', vencida: 'Vencida' } as Record<string, string>,
@@ -121,7 +121,10 @@ function Cliente({ id, lang }: { id: string; lang: Lang }) {
   )
 }
 
-const VAZIO = { cliente_nome: '', cliente_email: '', valor: '', periodo: 'mensal' as 'mensal' | 'anual', pessoas: '', ia_openai: '', ia_anthropic: '', ia_nota: '', relatorios: '' }
+// A proposta começa com os valores do plano Corporativo; o administrador ajusta ao que foi combinado.
+const valorTexto = (periodo: 'mensal' | 'anual') => (valoresDoCorporativo(periodo).valor_centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+const base = valoresDoCorporativo('mensal')
+const VAZIO = { cliente_nome: '', cliente_email: '', valor: valorTexto('mensal'), periodo: 'mensal' as 'mensal' | 'anual', pessoas: String(base.pessoas), ia_openai: String(base.ia_openai), ia_anthropic: String(base.ia_anthropic), ia_nota: String(base.ia_nota), relatorios: String(base.relatorios) }
 const inteiroDe = (v: string) => /^\d+$/.test(v.trim()) ? Number(v) : NaN
 
 function Admin({ lang }: { lang: Lang }) {
@@ -156,13 +159,6 @@ function Admin({ lang }: { lang: Lang }) {
     const x = await api({ acao: 'cancelar', id: p.id })
     if (x.ok) setLista(lista.map((y) => y.id === p.id ? { ...y, situacao: 'cancelada' } : y)); else setErro(x.error)
   }
-  // Mudou pessoas ou cobrança: recalcula a sugestão a partir do Premium (depois dá para ajustar cada campo).
-  const comSugestao = (novo: typeof VAZIO) => {
-    const n = inteiroDe(novo.pessoas)
-    if (!(n > 0)) return setF(novo)
-    const s = sugerirProposta(n, novo.periodo)
-    setF({ ...novo, valor: (s.valor_centavos / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }), ia_openai: String(s.ia_openai), ia_anthropic: String(s.ia_anthropic), ia_nota: String(s.ia_nota), relatorios: String(s.relatorios) })
-  }
   const entrada = (k: Exclude<keyof typeof VAZIO, 'periodo'>, rotulo: string, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="text-sm font-medium">{rotulo}
       <input required value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} className={campo} style={{ background: '#ffffff', color: COR.cartao }} {...extra} />
@@ -174,14 +170,14 @@ function Admin({ lang }: { lang: Lang }) {
       <form onSubmit={criar} className="rounded-2xl p-6 grid grid-cols-1 sm:grid-cols-2 gap-4" style={caixa}>
         {entrada('cliente_nome', t.nome, { maxLength: 120 })}
         {entrada('cliente_email', t.email, { type: 'email' })}
-        {entrada('pessoas', t.pessoas, { inputMode: 'numeric', onChange: (e) => comSugestao({ ...f, pessoas: e.target.value }) })}
+        {entrada('pessoas', t.pessoas, { inputMode: 'numeric' })}
         <label className="text-sm font-medium">{t.periodo}
-          <select value={f.periodo} onChange={(e) => comSugestao({ ...f, periodo: e.target.value as 'mensal' | 'anual' })} className={campo} style={{ background: '#ffffff', color: COR.cartao }}>
+          <select value={f.periodo} onChange={(e) => { const periodo = e.target.value as 'mensal' | 'anual'; setF({ ...f, periodo, valor: valorTexto(periodo) }) }} className={campo} style={{ background: '#ffffff', color: COR.cartao }}>
             <option value="mensal">{t.mensal}</option><option value="anual">{t.anual}</option>
           </select>
         </label>
         <p className="sm:col-span-2 text-xs" style={{ color: COR.suave }}>{t.sugestao}</p>
-        {entrada('valor', t.valor, { inputMode: 'decimal', placeholder: '5.979,00' })}
+        {entrada('valor', t.valor, { inputMode: 'decimal' })}
         {entrada('ia_openai', t.openai, { inputMode: 'numeric' })}
         {entrada('ia_anthropic', t.anthropic, { inputMode: 'numeric' })}
         {entrada('ia_nota', t.nota, { inputMode: 'numeric' })}

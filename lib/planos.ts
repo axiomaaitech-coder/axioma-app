@@ -3,7 +3,7 @@
 // também estão no banco (ia_limite_plano em IA-SALDO-SQL.sql): mudar um = mudar os dois.
 // Chaves internas antigas mantidas (starter/pro/business/enterprise) — já gravadas nas empresas.
 
-export type PlanoId = 'starter' | 'pro' | 'business' | 'enterprise'
+export type PlanoId = 'starter' | 'pro' | 'business' | 'enterprise' | 'corporate'
 export type TipoIA = 'openai' | 'anthropic' | 'nota'
 type T3 = { pt: string; en: string; es: string }
 
@@ -12,6 +12,8 @@ export const PLANOS: Record<PlanoId, { nome: T3; mensalCentavos: number; anualPo
   pro:        { nome: { pt: 'Essencial', en: 'Essential', es: 'Esencial' }, mensalCentavos: 14990, anualPorMesCentavos: 12490, pessoas: 2,  ia: { openai: 500,  anthropic: 60,  nota: 60 }, relatorios: 40 },
   business:   { nome: { pt: 'Empresa', en: 'Business', es: 'Empresa' },    mensalCentavos: 29790, anualPorMesCentavos: 24790, pessoas: 5,  ia: { openai: 1000, anthropic: 120, nota: 120 }, relatorios: 100 },
   enterprise: { nome: { pt: 'Premium', en: 'Premium', es: 'Premium' },     mensalCentavos: 59790, anualPorMesCentavos: 49790, pessoas: 10, ia: { openai: 2000, anthropic: 300, nota: 250 }, relatorios: 300 },
+  // Corporativo (Elias 2026-12-24): preço mensal FECHADO, nunca por pessoa. Os limites vão gravados na empresa (coluna contrato) no pagamento.
+  corporate:  { nome: { pt: 'Corporativo', en: 'Corporate', es: 'Corporativo' }, mensalCentavos: 89790, anualPorMesCentavos: 74790, pessoas: 25, ia: { openai: 3000, anthropic: 450, nota: 375 }, relatorios: 450 },
 }
 
 // Teste grátis: 7 dias com cartão; IA só nos 3 primeiros dias.
@@ -38,6 +40,7 @@ export const PLANO_DESCRICAO: Record<PlanoId, T3> = {
   pro: { pt: 'Financeiro, contabilidade e operação completos, com IA Financeira', en: 'Complete finance, accounting and operations, with Financial AI', es: 'Finanzas, contabilidad y operación completas, con IA Financiera' },
   business: { pt: 'Gestão completa com IA Tributária, PDV e Painel de Risco', en: 'Complete management with Tax AI, POS and Risk Panel', es: 'Gestión completa con IA Tributaria, PDV y Panel de Riesgo' },
   enterprise: { pt: 'Tudo do Axioma, com inteligência de mercado', en: 'All of Axioma, with market intelligence', es: 'Todo Axioma, con inteligencia de mercado' },
+  corporate: { pt: 'Para grandes empresas', en: 'For large companies', es: 'Para grandes empresas' },
 }
 export const PLANO_RECURSOS: Record<PlanoId, Record<'pt' | 'en' | 'es', string[]>> = {
   starter: {
@@ -60,7 +63,13 @@ export const PLANO_RECURSOS: Record<PlanoId, Record<'pt' | 'en' | 'es', string[]
     en: ['Everything in Business', 'Nexus and José: economy, markets and news matched to your company', 'Several companies in one account', 'Priority support'],
     es: ['Todo de Empresa', 'Nexus y José: economía, mercado y noticias cruzados con su empresa', 'Varias empresas en la misma cuenta', 'Soporte prioritario'],
   },
+  corporate: {
+    pt: ['Tudo do Premium', 'Mais pessoas, mais IA e mais relatórios', 'RH com filiais e grupos com vários CNPJs', 'Aprovação de pagamentos, permissões e trilha de auditoria'],
+    en: ['Everything in Premium', 'More people, more AI and more reports', 'HR with branches and groups with several CNPJs', 'Payment approval, permissions and audit trail'],
+    es: ['Todo de Premium', 'Más personas, más IA y más informes', 'RR. HH. con filiales y grupos con varios CNPJ', 'Aprobación de pagos, permisos y registro de auditoría'],
+  },
 }
+// Os 4 cartões da grade; o Corporativo tem cartão próprio, largo, abaixo (components/PlanoCorporativo).
 export const ORDEM_PLANOS: PlanoId[] = ['starter', 'pro', 'business', 'enterprise']
 
 // Limite de relatórios executivos do ciclo (rota /api/relatorios/gerar). Conta pedidos DIFERENTES: baixar de novo
@@ -71,11 +80,3 @@ export const limiteRelatorios = (s: { plano?: unknown; teste?: boolean; ilimitad
 export const chaveRelatorio = (p: { tipo: string; periodo: string; inicio?: string | null; fim?: string | null; comparar?: boolean; contraparte_id?: string | null; situacao?: string | null }) =>
   `${p.tipo}|${p.periodo}|${p.inicio ?? ''}|${p.fim ?? ''}|${p.comparar ? 1 : 0}${p.contraparte_id || p.situacao ? `|${p.contraparte_id ?? ''}|${p.situacao ?? ''}` : ''}`
 export const podeGerarRelatorio = (usadas: Set<string>, chave: string, limite: number) => usadas.has(chave) || usadas.size < limite
-
-// Plano Corporativo (grandes empresas): preço por pessoa a partir do Premium (sugerirProposta em lib/propostaCorporativa).
-// Fica fora de PLANOS porque preço e limites dependem do número de pessoas.
-export const CORPORATIVO: Record<'pt' | 'en' | 'es', { nome: string; desc: string; recursos: string[] }> = {
-  pt: { nome: 'Corporativo', desc: 'Para grandes empresas, com preço por pessoa', recursos: ['Tudo do Premium', 'IA e relatórios crescem com o número de pessoas', 'RH com filiais e grupos com vários CNPJs', 'Aprovação de pagamentos, permissões e trilha de auditoria'] },
-  en: { nome: 'Corporate', desc: 'For large companies, priced per person', recursos: ['Everything in Premium', 'AI and reports grow with the number of people', 'HR with branches and groups with several CNPJs', 'Payment approval, permissions and audit trail'] },
-  es: { nome: 'Corporativo', desc: 'Para grandes empresas, con precio por persona', recursos: ['Todo de Premium', 'IA e informes crecen con el número de personas', 'RR. HH. con filiales y grupos con varios CNPJ', 'Aprobación de pagos, permisos y registro de auditoría'] },
-}
