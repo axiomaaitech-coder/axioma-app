@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { cinzel } from './(interno)/nexus/fonteJose'
 import { fonteRedHat } from './fontesLanding'
 import { JosephAvatar } from '../components/JosephAvatar'
+import { PlanoCorporativo } from '../components/PlanoCorporativo'
 import { PLANOS, PLANO_RECURSOS, PLANO_DESCRICAO, ORDEM_PLANOS, reais } from '../lib/planos'
 
 // ============================================================
@@ -1192,6 +1193,7 @@ export default function LandingPage() {
               )
             })}
           </div>
+          <PlanoCorporativo lang={lang} />
           <p className="text-center text-xs mt-8 font-medium" style={{ color: '#4b5563' }}>{t.semCartao}</p>
         </div>
       </section>

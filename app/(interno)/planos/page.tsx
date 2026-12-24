@@ -5,6 +5,7 @@ import { createBrowserClient } from '../../../lib/supabaseBrowser'
 import { Check, Zap, Crown, Building2, Rocket, Loader2 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cinzel } from '../nexus/fonteJose'
+import { PlanoCorporativo } from '../../../components/PlanoCorporativo'
 import { PLANOS, TESTE, INAUGURACAO, PLANO_RECURSOS, PLANO_DESCRICAO, reais } from '../../../lib/planos'
 
 const supabase = createBrowserClient(
@@ -262,6 +263,8 @@ export default function Planos() {
             )
           })}
         </div>
+
+        <PlanoCorporativo lang={lang} />
 
         {/* Rodapé */}
         <p className="text-center text-xs mt-12" style={{ color: TEXTO_MUTED }}>{txt.recarga}</p>
